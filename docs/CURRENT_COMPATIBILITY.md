@@ -2,13 +2,18 @@
 
 English | [中文](CURRENT_COMPATIBILITY.zh.md)
 
-## Current source compatibility
+<a id="232-validation"></a>
+<a id="current-source-compatibility"></a>
+
+## 2.3.2 compatibility
 
 On 2026-11-30, the npm `latest` and `next` tags both pointed to DSH `0.2.2-rc.5`, and `alpha` pointed to `0.2.3-alpha.3`. CI uses these two exact hosts on Node 24 and keeps older regression targets. [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) · [DSH 0.2.3-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.3)
 
 When the current factory composition declares the renamed Office and PTC modules, the plugin uses those module names to mount and display an existing assistant. It keeps the assistant's switch settings and leaves the composition file untouched when loading. Saving the assistant or applying a composition repair writes the current factory row names.
 
-The source compatibility changes are pending publication. The published `2.3.1` results below refer to its release commit. [Current exact-host measurements](MEASUREMENTS.md#current-hosts-20261130)
+Version `2.3.2` includes the host compatibility changes from [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26). The [exact-host measurements](MEASUREMENTS.md#current-hosts-20261130) identify the source and archive they tested.
+
+The measurements cover the Web profile. Electron, real-model responses and GPU execution require separate verification. Publication is pending.
 
 <a id="231-validation"></a>
 

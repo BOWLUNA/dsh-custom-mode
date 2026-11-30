@@ -12,7 +12,7 @@
 
 ## 编辑与草稿保护
 
-本节说明`2.3.1`的编辑与草稿保护行为；安装前请先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本。
+本节说明 `2.3.2` 的编辑与草稿保护行为。安装前请先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本。
 
 点击页首「**新建助手…**」即可定位到既有新建表单并聚焦名称输入框。仍需选择起步设置、填写名称并提交表单；创建成功前，当前选中的助手仍是编辑对象。文字仍在组合输入时不会用Enter提交，普通Enter可提交完成的名称。
 
@@ -24,7 +24,7 @@
 
 ## 安装并完成首次请求
 
-本说明描述版本 `2.3.1`。安装或更新前，先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本，并核对[精确宿主结果与验收边界](docs/CURRENT_COMPATIBILITY.zh.md)。
+本说明描述版本 `2.3.2`。安装或更新前，先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本，并核对[精确宿主结果与验收边界](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 
 先安装 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，并在宿主自己的界面中配置可用模型。用 `dsh --version` 对照兼容记录中的精确宿主版本。本插件不安装宿主，也不配置模型凭据。
 
@@ -34,14 +34,14 @@
 
 ```sh
 dsh --version
-dsh plugin --profile web add dsh-custom-mode@2.3.1
+dsh plugin --profile web add dsh-custom-mode@2.3.2
 ```
 
 用原有启动方式重启为该 Web profile 提供服务的进程。本地 CLI 的既有启动形式是 `dsh web --port 3081 --no-open`；选择空闲端口，打开该进程打印的地址。只重启这个实例。安装 bundle 不会刷新已经运行的宿主。
 
 ### 桌面端与 Windows
 
-在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.1`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
+在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.2`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
 
 Windows 上可在 PowerShell 中用宿主提供的 `dsh` 执行上面的 npm 安装命令。只有可选的 clone 安装脚本需要 Git Bash，另需 Node.js 和 npm。PATH 中没有 `dsh` 时，使用宿主自带启动器，或将 `dsh` 替换为 `node "<host-install>/node_modules/@deepseek-ai/dsh/lib/bin.js"`。除非宿主确实装在本插件目录中，否则不要把这个路径指向插件目录。
 
@@ -102,13 +102,13 @@ PTC 通过 DSH 的 `run_code` 程序执行入口调用已启用的工具。如�
 
 源码开发按[隔离准备步骤](CONTRIBUTING.zh.md#隔离开发)进行。可选的`./install.sh --profile web`保留源码链接方式，已有提示词、元数据和组成不被覆盖。本地包/代码回滚与恢复路径见[包与发布资产](docs/PUBLISHING.zh.md#包与发布资产)。
 
-`./uninstall.sh` 移除插件但保留助手数据。`--purge` 明确删除受管助手目录及提示词，使用前请自行备份。`2.3.1`中，宿主卸载失败或其结果无法核实时，会停止清理与purge、保留剩余文件并以错误退出；处理报告的宿主错误后再重试。桌面端卸载仍使用应用内Plugins页。
+`./uninstall.sh` 移除插件但保留助手数据。`--purge` 明确删除受管助手目录及提示词，使用前请自行备份。宿主卸载失败或其结果无法核实时，脚本会停止清理与 purge、保留剩余文件并以错误退出。处理报告的宿主错误后再重试。桌面端卸载仍使用应用内 Plugins 页。
 
 ## 兼容与版本
 
 当前源码声明的宿主范围为 `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0`。
 
-插件使用独立的稳定 `x.y.z` 版本号。2026-11-30，DSH 的 `latest` 和 `next` 均指向 `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。当前源码从 `0.2.3-alpha.3` 开始支持 `0.2.3` 预发布线。已发布的 `2.3.1` 与当前源码的实测范围见[精确版本与结果](docs/CURRENT_COMPATIBILITY.zh.md)。
+插件使用独立的稳定 `x.y.z` 版本号。2026-11-30，DSH 的 `latest` 和 `next` 均指向 `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。插件 `2.3.2` 从 `0.2.3-alpha.3` 开始支持 DSH 的 `0.2.3` 预发布线。参见[精确版本与结果](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 
 发布必须通过兼容性与浏览器工作流。单元、真实提示词组件、打包安装和浏览器检查分别覆盖不同边界。Windows/Electron、真实模型回复、GPU 执行都必须单独留证，不能从页面截图或单元计数推断。headless 不启动使用 agent preset 的会话。
 

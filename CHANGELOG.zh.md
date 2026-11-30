@@ -6,7 +6,9 @@
 `engines.dsh` 与 `@deepseek-ai/dsh` peer 范围声明，CI 断言它实际安装并测试的 dsh 版本落在这些范围内
 —— 见 README「版本」。`0.1.6-alpha.*` 及更早的条目遵循旧约定（版本号镜像 DSH 版本），作为历史保留。
 
-## 未发布
+## [2.3.2] — 2026-11-30
+
+本补丁适配 DSH `0.2.2-rc.5` 和 `0.2.3-alpha.3`。见[精确宿主兼容记录](https://github.com/BOWLUNA/dsh-custom-mode/blob/main/docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 
 - CI 覆盖 DSH `0.2.2-rc.5` 和 `0.2.3-alpha.3`。`latest` 与 `next` 共用一个测试目标，旧宿主回归继续运行。
 - 补齐 Office 文档工具、文档工具和 PTC 的中英文标签，并说明 PTC 如何通过程序执行入口呈现工具。
