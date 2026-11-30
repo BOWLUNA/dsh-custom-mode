@@ -21,12 +21,11 @@
 
 | 插件版本 | DSH 版本 | 状态 |
 | --- | --- | --- |
-| `2.3.1` | 声明范围与精确宿主证据见[当前兼容记录](docs/CURRENT_COMPATIBILITY.zh.md#231-validation) | **已声明支持范围** —— 验证、CI与分发状态统一维护于该记录 |
+| `2.3.2` | 声明范围与精确宿主证据见[当前兼容记录](docs/CURRENT_COMPATIBILITY.zh.md#232-validation) | **已声明支持范围** |
 
 上面记录的是当前包的兼容与验证范围，不定义安全支持截止日期或旧版修复计划。
 
-补丁版`2.3.1`的既有运行源码检查、新包检查、远端CI与分发读回分别记录于
-[当前兼容记录](docs/CURRENT_COMPATIBILITY.zh.md#231-validation)，其下保留公开`2.3.0`的历史。
+各版本的宿主检查与验证范围见[兼容记录](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 
 ## 历史记录
 

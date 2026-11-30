@@ -8,9 +8,11 @@ CI asserts the DSH version it actually installs and tests falls inside them — 
 section of the README. Entries from `0.1.6-alpha.*` and earlier follow the old convention (the version
 mirrored the DSH release) and are kept as history.
 
-## Unreleased
+## [2.3.2] — 2026-11-30
 
-- Verify DSH `0.2.2-rc.5` and `0.2.3-alpha.3` in CI. The `latest` and `next` tags share one test target, and older host regressions stay in the matrix.
+This patch supports DSH `0.2.2-rc.5` and `0.2.3-alpha.3`. See the [exact-host compatibility record](https://github.com/BOWLUNA/dsh-custom-mode/blob/main/docs/CURRENT_COMPATIBILITY.md#232-validation).
+
+- CI targets DSH `0.2.2-rc.5` and `0.2.3-alpha.3`. The `latest` and `next` tags share one test target, and older host regressions stay in the matrix.
 - Label the Office, document and PTC tools in Chinese and English. Explain how PTC presents tools through the program runner.
 - Keep existing assistants usable on DSH `0.2.3-alpha.3` when the host renames its Office and PTC modules. Preserve switch settings when opening, saving or duplicating an assistant.
 - Show the host compatibility message when duplicating an assistant requires a factory composition the host cannot provide.

@@ -96,23 +96,58 @@ async function nav(session, labels) {
   }
   throw new Error('No native navigation item: ' + labels.join('/'))
 }
-async function selectSettingsSection(session, labels) {
-  // The settings dialog animates on open. Activate the actual navigation
-  // button without sampling coordinates while the dialog is moving.
-  const findButton = `[...document.querySelectorAll('button[class*="navCell"]')]
-    .find(el => ${JSON.stringify(labels)}.includes(el.textContent.trim()) && !el.disabled && el.getClientRects().length > 0)`
-  await session.waitFor(`(() => {
-    const button = ${findButton};
-    if (!button) return false;
-    if (button.getAttribute('aria-current') !== 'true') button.click();
-    return true;
-  })()`, { label: 'native settings section ' + labels.join('/') })
-  await session.waitFor(`(${findButton})?.getAttribute('aria-current') === 'true'`, { label: 'selected settings section ' + labels.join('/') })
+async function selectSettingsSection(session, labels, sectionReady = 'true') {
+  await session.send('Page.bringToFront')
+  const navigation = { target: session.testTargetId, labels, clicks: [], selected: false }
+  report.navigationAttempts ??= []
+  report.navigationAttempts.push(navigation)
+  // A page reload can replace the launcher, menu or dialog during navigation.
+  // Advance only from the visible state and confirm the selected section.
+  const stateExpression = `(() => {
+    const visible = el => {
+      const bounds = el.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    };
+    const sections = [...document.querySelectorAll('button[class*="navCell"]')].filter(visible);
+    if (sections.length > 0) {
+      const section = sections.find(el => ${JSON.stringify(labels)}.includes(el.textContent.trim()) && !el.disabled);
+      if (!section) return false;
+      if (section.getAttribute('aria-current') === 'true') return (${sectionReady}) && { selected: true };
+      // The dialog animates on open. Dispatch directly to the native nav button.
+      section.click();
+      return false;
+    }
+    const usable = el => visible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[inert]');
+    const option = [...document.querySelectorAll('[role=menuitem]')].find(el => usable(el) && /^(设置|Settings)/.test(el.textContent.trim()));
+    const buttons = [...document.querySelectorAll('button')].filter(usable);
+    const account = buttons.find(el => ['Account menu', '账户菜单', '账号菜单'].includes(el.getAttribute('aria-label')));
+    const direct = buttons.find(el => ['Settings', '设置'].includes(el.getAttribute('aria-label')) || ['Settings', '设置'].includes(el.textContent.trim()));
+    const launcher = account ?? direct;
+    const target = option ?? (launcher?.getAttribute('aria-expanded') !== 'true' ? launcher : null);
+    if (!target) return false;
+    const bounds = target.getBoundingClientRect();
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    if (!target.contains(document.elementFromPoint(x, y))) return false;
+    return { x, y, surface: option ? 'menu item' : 'launcher' };
+  })()`
+  const deadline = Date.now() + 20_000
+  const label = 'selected native settings section ' + labels.join('/')
+  while (Date.now() < deadline) {
+    const state = await session.waitFor(stateExpression, { timeoutMs: deadline - Date.now(), label })
+    if (state.selected) {
+      navigation.selected = true
+      persist()
+      return
+    }
+    await session.clickAt(state.x, state.y)
+    navigation.clicks.push(state.surface)
+    await pause(500)
+  }
+  throw new Error('Timed out waiting for ' + label)
 }
 async function openSection(session) {
-  await nativeSettings(session)
-  await selectSettingsSection(session, [zh.nav, en.nav])
-  await session.waitFor(`document.querySelector('.cpfe-editor') !== null && document.querySelector('.cpfe')?.getAttribute('aria-busy') === 'false'`, { timeoutMs: 15000, label: 'real custom mode editor' })
+  await selectSettingsSection(session, [zh.nav, en.nav], `document.querySelector('.cpfe-editor') !== null && document.querySelector('.cpfe')?.getAttribute('aria-busy') === 'false'`)
 }
 async function initialize(session) {
   for (let round = 0; round < 5; round += 1) {
@@ -122,53 +157,12 @@ async function initialize(session) {
     }
     if (!clicked) break
   }
-  await nativeSettings(session)
   await general(session)
   await language(session, '中文')
   await openSection(session)
 }
 async function general(session) {
   await selectSettingsSection(session, ['通用设置', 'General'])
-}
-async function nativeSettings(session) {
-  const settingsMounted = `document.querySelector('[class*=navCell],.cpfe') !== null`
-  if (await session.evaluate(settingsMounted)) return
-  // Keep subsequent pointer and beforeunload checks on the intended page.
-  await session.send('Page.bringToFront')
-  // rc1 has two unrelated "More" buttons. Wait for the exact native account
-  // launcher after a document reload; the upper panels launcher has no Settings.
-  const ready = `(() => {
-    const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const buttons = [...document.querySelectorAll('button')].filter(visible);
-    const account = buttons.find(el => ['Account menu','账户菜单','账号菜单'].includes(el.getAttribute('aria-label')));
-    if (account) return { kind: 'account', label: account.getAttribute('aria-label') };
-    const direct = buttons.find(el => ['Settings','设置'].includes((el.textContent || '').trim()) || ['Settings','设置'].includes(el.getAttribute('aria-label')));
-    return direct ? { kind: 'direct', label: direct.getAttribute('aria-label') || direct.textContent.trim() } : false;
-  })()`
-  const launcher = await session.waitFor(ready, { timeoutMs: 15000, label: 'native settings launcher finishes mounting' })
-  const navigation = { target: session.testTargetId, launcher, activation: 'native Button click' }
-  report.navigationAttempts ??= []
-  report.navigationAttempts.push(navigation)
-  navigation.afterActivation = await session.evaluate(`(() => {
-    const label = ${JSON.stringify(launcher.label)};
-    const button = [...document.querySelectorAll('button')].find(el => el.getClientRects().length > 0 &&
-      (el.getAttribute('aria-label') === label || el.textContent.trim() === label));
-    if (!button) return null;
-    if (button.getAttribute('aria-expanded') !== 'true') button.click();
-    return { focused: document.hasFocus(), visibility: document.visibilityState, expanded: button.getAttribute('aria-expanded') };
-  })()`)
-  persist()
-  if (navigation.afterActivation === null) throw new Error('Native settings launcher disappeared')
-  if (launcher.kind === 'account') {
-    await session.waitFor(`(() => {
-      const item = [...document.querySelectorAll('[role=menuitem]')].find(el => el.getClientRects().length > 0 &&
-        /^(设置|Settings)/.test(el.textContent.trim()));
-      if (!item) return false;
-      item.click();
-      return true;
-    })()`, { timeoutMs: 8000, label: 'native account menu exposes Settings' })
-  }
-  await session.waitFor(settingsMounted, { timeoutMs: 10000, label: 'native settings dialog finishes mounting' })
 }
 async function language(session, label) {
   const selector = await session.evaluate(`(() => {
