@@ -3,7 +3,7 @@
  * --host-install <directory> --out <compat evidence> --browser <Chrome executable>
  * [--port 32110] [--cdp-port 9229] [--api-only] [--drafts-only].
  * Uses only the generated boot-home. The browser leg temporarily installs a
- * read-only official-registry observer, then removes it after stopping the host.
+ * registry observer and disables automatic credential onboarding in that profile.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -89,12 +89,17 @@ function packageOperation(...argv) {
   check('plugin ' + argv[0], result.status === 0, { exitCode: result.status })
   if (result.status !== 0) throw new Error('Plugin operation failed: ' + argv[0])
 }
-function prepareNativeRowObserver() {
-  // A test-only package in the throwaway profile reads the official registry.
-  // It never changes declarations, starts an Agent or exposes prompt/config data.
+async function prepareNativeRowObserver() {
+  // A test-only package reads the official registry and keeps the host's login
+  // dialog from covering the editor after page reloads in this credential-free profile.
+  const models = join(host, 'node_modules', '@deepseek-ai', 'dsh-client-ui-settings-models', 'lib', 'index.js')
+  const config = existsSync(models) ? (await import(pathToFileURL(models).href)).Config : undefined
+  const onboardingPatch = config?.dict?.credentialOnboarding?.type === 'boolean'
+    ? '- id: ui-settings-models\n  config:\n    credentialOnboarding: false\n'
+    : ''
   mkdirSync(nativeRowObserver, { recursive: true })
   writeFileSync(join(nativeRowObserver, 'package.json'), JSON.stringify({ name: nativeRowObserverName, version: '1.0.0', private: true, type: 'module', main: './index.mjs', dsh: { bundle: { patch: './cordis.patch.yml' } } }) + '\n')
-  writeFileSync(join(nativeRowObserver, 'cordis.patch.yml'), '- insert:\n    - id: browser-native-row-probe\n      name: ' + nativeRowObserverName + '\n')
+  writeFileSync(join(nativeRowObserver, 'cordis.patch.yml'), onboardingPatch + '- insert:\n    - id: browser-native-row-probe\n      name: ' + nativeRowObserverName + '\n')
   writeFileSync(join(nativeRowObserver, 'index.mjs'), `
 export function apply(ctx) {
   ctx.inject(['connection', 'agentPresets'], (scope) => {
@@ -130,7 +135,7 @@ try {
       socket.listen(testPort, '127.0.0.1', () => socket.close(resolve))
     })
   }
-  if (!apiOnly && !args.includes('--diagnose-ui')) prepareNativeRowObserver()
+  if (!apiOnly && !args.includes('--diagnose-ui')) await prepareNativeRowObserver()
   const settingsFile = join(home, 'settings.yaml')
   let settings = existsSync(settingsFile) ? readFileSync(settingsFile, 'utf8') : ''
   if (!/^locale:/m.test(settings)) settings += '\nlocale: zh\n'
