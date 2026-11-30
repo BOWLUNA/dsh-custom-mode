@@ -33,7 +33,7 @@ import { dshHome, PRESET_DIR } from './paths.mjs'
 // 磁盘上留下改了一半的 order。少一个导入就能让一整段安全网变成死代码（外部评审复现）。
 import { readPresetMeta, writePresetMeta, presetMetaPath } from './meta.mjs'
 import { restoreBackups, writeAtomic } from './atomic.mjs'
-import { unresolvableRows } from './composition.mjs'
+import { adaptSavedComposition, unresolvableRows } from './composition.mjs'
 import { seedPreset, seedPresetWithLog, dropShippedDescription } from './seed.mjs'
 
 /**
@@ -354,7 +354,7 @@ export function seedOnActivation({ root, templateDir, composition, log = console
     try {
       const file = join(dir, 'agent.cordis.yml')
       if (existsSync(file) === false) continue
-      const bad = unresolvableRows(readFileSync(file, 'utf8'))
+      const bad = unresolvableRows(adaptSavedComposition(readFileSync(file, 'utf8')))
       if (bad.length > 0) {
         log(
           `custom-mode: ${dir} 的组成文件里有 ${String(bad.length)} 行在这条 dsh 线上无法解析` +

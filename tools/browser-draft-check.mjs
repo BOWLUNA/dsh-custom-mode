@@ -96,9 +96,22 @@ async function nav(session, labels) {
   }
   throw new Error('No native navigation item: ' + labels.join('/'))
 }
+async function selectSettingsSection(session, labels) {
+  // The settings dialog animates on open. Activate the actual navigation
+  // button without sampling coordinates while the dialog is moving.
+  const findButton = `[...document.querySelectorAll('button[class*="navCell"]')]
+    .find(el => ${JSON.stringify(labels)}.includes(el.textContent.trim()) && !el.disabled && el.getClientRects().length > 0)`
+  await session.waitFor(`(() => {
+    const button = ${findButton};
+    if (!button) return false;
+    if (button.getAttribute('aria-current') !== 'true') button.click();
+    return true;
+  })()`, { label: 'native settings section ' + labels.join('/') })
+  await session.waitFor(`(${findButton})?.getAttribute('aria-current') === 'true'`, { label: 'selected settings section ' + labels.join('/') })
+}
 async function openSection(session) {
   await nativeSettings(session)
-  await nav(session, [zh.nav, en.nav])
+  await selectSettingsSection(session, [zh.nav, en.nav])
   await session.waitFor(`document.querySelector('.cpfe-editor') !== null && document.querySelector('.cpfe')?.getAttribute('aria-busy') === 'false'`, { timeoutMs: 15000, label: 'real custom mode editor' })
 }
 async function initialize(session) {
@@ -115,13 +128,12 @@ async function initialize(session) {
   await openSection(session)
 }
 async function general(session) {
-  await nav(session, ['通用设置', 'General'])
+  await selectSettingsSection(session, ['通用设置', 'General'])
 }
 async function nativeSettings(session) {
   const settingsMounted = `document.querySelector('[class*=navCell],.cpfe') !== null`
   if (await session.evaluate(settingsMounted)) return
-  // Page.close's canceled beforeunload can change the active Chrome target.
-  // Pointer commands must address the foreground page after a refresh/close test.
+  // Keep subsequent pointer and beforeunload checks on the intended page.
   await session.send('Page.bringToFront')
   // rc1 has two unrelated "More" buttons. Wait for the exact native account
   // launcher after a document reload; the upper panels launcher has no Settings.
@@ -134,35 +146,27 @@ async function nativeSettings(session) {
     return direct ? { kind: 'direct', label: direct.getAttribute('aria-label') || direct.textContent.trim() } : false;
   })()`
   const launcher = await session.waitFor(ready, { timeoutMs: 15000, label: 'native settings launcher finishes mounting' })
-  const navigation = { target: session.testTargetId, launcher }
+  const navigation = { target: session.testTargetId, launcher, activation: 'native Button click' }
   report.navigationAttempts ??= []
   report.navigationAttempts.push(navigation)
-  const focused = await session.evaluate(`(() => {
-    const button = [...document.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === ${JSON.stringify(launcher.label)} || el.textContent.trim() === ${JSON.stringify(launcher.label)});
-    button?.focus();
-    window.__draftNavigationEvents = [];
-    for (const type of ['keydown','keyup','click']) document.addEventListener(type, event => {
-      const button = event.target.closest('button');
-      window.__draftNavigationEvents.push({ type, trusted: event.isTrusted, label: button?.getAttribute('aria-label') ?? null });
-    }, { once: true, capture: true });
-    return Boolean(button && document.activeElement === button);
+  navigation.afterActivation = await session.evaluate(`(() => {
+    const label = ${JSON.stringify(launcher.label)};
+    const button = [...document.querySelectorAll('button')].find(el => el.getClientRects().length > 0 &&
+      (el.getAttribute('aria-label') === label || el.textContent.trim() === label));
+    if (!button) return null;
+    if (button.getAttribute('aria-expanded') !== 'true') button.click();
+    return { focused: document.hasFocus(), visibility: document.visibilityState, expanded: button.getAttribute('aria-expanded') };
   })()`)
-  if (!focused) throw new Error('Native settings launcher could not receive focus')
-  // Use its actual focused Button and trusted keyboard activation. On Windows
-  // headless Chrome a reload after canceled Page.close produced a pointer target
-  // outside the hit-tested Button; the retained failed attempts record that.
-  navigation.activation = 'native focused Button with trusted Enter'
-  for (const type of ['keyDown', 'keyUp']) await session.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r', unmodifiedText: '\r' } : {}) })
-  navigation.afterActivation = await session.evaluate(`({ focused: document.hasFocus(), visibility: document.visibilityState, events: window.__draftNavigationEvents, expanded: [...document.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === ${JSON.stringify(launcher.label)})?.getAttribute('aria-expanded') })`)
   persist()
+  if (navigation.afterActivation === null) throw new Error('Native settings launcher disappeared')
   if (launcher.kind === 'account') {
-    const optionExpression = `(() => {
-      const item = [...document.querySelectorAll('[role=menuitem]')].find(el => /^(设置|Settings)/.test((el.textContent || '').trim()));
-      if (!item) return false; const r = item.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : false;
-    })()`
-    const option = await session.waitFor(optionExpression, { timeoutMs: 8000, label: 'native account menu exposes Settings' })
-    await session.clickAt(option.x, option.y)
+    await session.waitFor(`(() => {
+      const item = [...document.querySelectorAll('[role=menuitem]')].find(el => el.getClientRects().length > 0 &&
+        /^(设置|Settings)/.test(el.textContent.trim()));
+      if (!item) return false;
+      item.click();
+      return true;
+    })()`, { timeoutMs: 8000, label: 'native account menu exposes Settings' })
   }
   await session.waitFor(settingsMounted, { timeoutMs: 10000, label: 'native settings dialog finishes mounting' })
 }
@@ -185,8 +189,12 @@ async function language(session, label) {
 async function pickAssistant(session, name) {
   // The API can expose a newly created assistant before the page's own follow-up
   // reload finishes. Wait for that UI operation before touching its native menu.
-  await session.waitFor(`document.querySelector('.cpfe')?.getAttribute('aria-busy') === 'false' && document.querySelector('.cpfe-picker button')?.disabled === false`, { label: 'assistant picker finishes loading' })
-  await realSelector(session, '.cpfe-picker button')
+  await session.waitFor(`(() => {
+    const button = document.querySelector('.cpfe-picker button');
+    if (!button || button.disabled || document.querySelector('.cpfe')?.getAttribute('aria-busy') !== 'false') return false;
+    if (button.getAttribute('aria-expanded') !== 'true') button.click();
+    return true;
+  })()`, { label: 'assistant picker finishes loading' })
   await session.waitFor(`document.querySelector('[role=menuitem]') !== null`, { label: 'native assistant menu opens' })
   const picked = await session.evaluate(`(() => {
     const item = [...document.querySelectorAll('[role=menuitem]')].find(el => (el.textContent || '').trim().startsWith(${JSON.stringify(name)}));

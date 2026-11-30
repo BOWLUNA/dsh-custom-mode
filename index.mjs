@@ -60,6 +60,7 @@ import { basename, dirname, join } from 'node:path'
 import { PROMPT_PATH, COMPOSITION_PATH, ROUTE_PATH, PRESET_DIR, dshHome } from './paths.mjs'
 import { ensureUnsetDefaultPreset } from './defaults.mjs'
 import {
+  adaptSavedComposition,
   allowlistOverrides,
   applyRowExclusivity,
   BASE_MODE_IDS,
@@ -413,7 +414,7 @@ export function readState(rows, id, options = {}) {
   const revision = stateRevision(directory)
   const composition = compositionFile(directory)
   if (!existsSync(composition)) return { ok: false, code: 'compositionMissing', params: { path: composition }, error: '找不到组成文件：' + composition }
-  const text = readFileSync(composition, 'utf8')
+  const text = adaptSavedComposition(readFileSync(composition, 'utf8'))
   const mode = modeOf(text)
   const prompt = readPrompt(directory)
   const meta = readPresetMeta(directory)
@@ -899,7 +900,7 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
     // （抛上去就变成 500 internalError，页面只能显示 Node 的原始错误串）。
     let text
     try {
-      text = readFileSync(fromComposition, 'utf8')
+      text = adaptSavedComposition(readFileSync(fromComposition, 'utf8'))
     } catch (error) {
       return { ok: false, code: 'compositionMissing', params: { path: fromComposition, detail: describe(error) }, error: '读不到源助手的组成文件：' + describe(error) }
     }
@@ -914,18 +915,9 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
     //
     // `readPrompt` 的失败形状已经是带 code 的类型化错误（页面按词典渲染），所以直接透传。
     if (sourcePrompt.ok !== true) return sourcePrompt
-    // 复制走的是"照抄源助手的开关再重渲染"，所以源里若踩着互斥，抄过来还是踩 —— 与保存路径同一条
-    // 自动避让（见 applyRowExclusivity）。不这么做的话，从这里能造出一个**必然 broken** 的新助手，
-    // 而 broken 的模式会被静默丢掉。取不到出厂组成时保持原样：渲染那一步会走既有的降级/自检。
-    let sourceOverrides = overridesOf(text, sourceMode)
-    try {
-      sourceOverrides = Object.fromEntries(applyRowExclusivity(sourceMode, new Map(Object.entries(sourceOverrides))).overrides)
-    } catch (error) {
-      if (!isBaseCompositionUnavailable(error)) throw error
-    }
     source = {
       mode: sourceMode,
-      overrides: sourceOverrides,
+      composition: text,
       prompt: sourcePrompt.text,
       description: readPresetMeta(fromDir).description,
     }
@@ -959,7 +951,10 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
   let composition
   try {
     if (source !== null) {
-      composition = renderComposition(source.mode, source.overrides, { modeName: name, assistantId: id })
+      // 复制保留源助手的开关设置，并沿用保存时的互斥规则。
+      const overrides = new Map(Object.entries(overridesOf(source.composition, source.mode)))
+      const exclusive = applyRowExclusivity(source.mode, overrides)
+      composition = renderComposition(source.mode, exclusive.overrides, { modeName: name, assistantId: id })
     } else if (posture !== null && posture.hands === 'allow') {
       const exclusive = applyRowExclusivity(posture.base, allowlistOverrides(posture.base, posture.allow))
       composition = renderComposition(posture.base, exclusive.overrides, { modeName: name, assistantId: id })
@@ -1070,7 +1065,7 @@ export function repairComposition(rows, input) {
   if (conflict !== null) return conflict
   const file = compositionFile(directory)
   if (!existsSync(file)) return { ok: false, code: 'compositionMissing', params: { path: file }, error: '找不到组成文件：' + file }
-  const text = readFileSync(file, 'utf8')
+  const text = adaptSavedComposition(readFileSync(file, 'utf8'))
   // 两类"这一行在本机起不来"，必须**都**关掉：
   //  ① 模块装不上 —— 我们自己在 node_modules 里查得出来（`unresolvableRows`）；
   //  ② 装配期失败（"服务等不到"之类）—— 只有宿主知道，写在它给的 `broken` 里。
@@ -1420,7 +1415,7 @@ export function apply(ctx) {
         // 这一步把它变成一条指名道姓的日志。
         for (const target of targets) {
           try {
-            const text = readFileSync(join(target.dir, 'agent.cordis.yml'), 'utf8')
+            const text = adaptSavedComposition(readFileSync(join(target.dir, 'agent.cordis.yml'), 'utf8'))
             const bad = unresolvableRows(text)
             if (bad.length > 0) {
               console.error(

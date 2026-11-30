@@ -6,6 +6,13 @@
 `engines.dsh` 与 `@deepseek-ai/dsh` peer 范围声明，CI 断言它实际安装并测试的 dsh 版本落在这些范围内
 —— 见 README「版本」。`0.1.6-alpha.*` 及更早的条目遵循旧约定（版本号镜像 DSH 版本），作为历史保留。
 
+## 未发布
+
+- CI 覆盖 DSH `0.2.2-rc.5` 和 `0.2.3-alpha.3`。`latest` 与 `next` 共用一个测试目标，旧宿主回归继续运行。
+- 补齐 Office 文档工具、文档工具和 PTC 的中英文标签，并说明 PTC 如何通过程序执行入口呈现工具。
+- DSH `0.2.3-alpha.3` 更换 Office 与 PTC 模块后，已有助手仍可加载，打开、保存或复制时会保留原有开关设置。
+- 宿主无法提供复制助手所需的出厂组成时，在设置页显示对应的兼容性提示。
+
 ## [2.3.1] — 2026-11-04
 
 本补丁包含编辑与草稿保护修复，以及DSH `0.2.2-rc.1`适配。见[本版本验证与边界](https://github.com/BOWLUNA/dsh-custom-mode/blob/main/docs/CURRENT_COMPATIBILITY.zh.md#231-validation)。

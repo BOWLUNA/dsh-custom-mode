@@ -2,6 +2,14 @@
 
 [English](CURRENT_COMPATIBILITY.md) | 中文
 
+## 当前源码兼容性
+
+2026-11-30，npm 的 `latest` 和 `next` 均指向 DSH `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。CI 在 Node 24 上覆盖这两个精确版本，并保留旧宿主回归。[DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) · [DSH 0.2.3-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.3)
+
+当前宿主的出厂组成声明了改名后的 Office 和 PTC 模块时，插件使用新模块名挂载和显示已有助手，保留助手的开关设置，加载时保持磁盘上的组成文件原样。保存助手或应用组成修复时写入当前出厂行名。
+
+当前源码的兼容性改动待发布。下方已发布的 `2.3.1` 结果对应其发布提交。[当前宿主的实测记录](MEASUREMENTS.zh.md#current-hosts-20261130)
+
 <a id="231-validation"></a>
 
 ## 2.3.1 发布与验收

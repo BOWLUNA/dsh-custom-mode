@@ -25,21 +25,22 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        # 2026-11-04 current latest / next / alpha. New hosts require Node >=24.9.
+        # 2026-11-30: latest and next share rc.5. Check each current host once per OS.
+        # Current hosts require Node >=24.9.
         # A new prerelease tuple needs an explicit range branch and its own real-host gate.
         node-version: ['24']
-        dsh: ['0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-alpha.3']
+        dsh: ['0.2.2-rc.5', '0.2.3-alpha.3']
         include:
           - os: windows-latest
             node-version: '24'
-            dsh: '0.2.1-rc.5'
+            dsh: '0.2.2-rc.5'
           - os: windows-latest
             node-version: '24'
-            dsh: '0.2.2-rc.1'
-          - os: windows-latest
-            node-version: '24'
-            dsh: '0.2.2-alpha.3'
+            dsh: '0.2.3-alpha.3'
           # Older declared hosts retain real Node24 boot and prompt-contract regression.
+          - os: ubuntu-latest
+            node-version: '24'
+            dsh: '0.2.1-rc.5'
           - os: ubuntu-latest
             node-version: '24'
             dsh: '0.2.0-rc.2'

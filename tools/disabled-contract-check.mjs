@@ -21,8 +21,12 @@ const load = (name) => import(pathToFileURL(join(modules, '@deepseek-ai', name, 
 const { Context } = await load('cordis')
 const { Loader, Group } = await load('cordis-plugin-loader')
 const { AgentPresetRegistry } = await load('dsh-agent-preset-registry')
-const { entryListSchema } = await load('cordis-plugin-include')
-const yaml = createRequire(join(host, 'package.json'))('js-yaml')
+const { entryListSchema, parseEntryYaml } = await load('cordis-plugin-include')
+function parseNative(text) {
+  if (typeof parseEntryYaml === 'function') return parseEntryYaml(text)
+  assert.ok(entryListSchema, 'The host must expose its native entry YAML parser or schema')
+  return createRequire(join(host, 'package.json'))('js-yaml').load(text, { schema: entryListSchema })
+}
 const hostVersion = JSON.parse(readFileSync(join(modules, '@deepseek-ai', 'dsh', 'package.json'), 'utf8')).version
 const report = { hostVersion, platform: process.platform, boundary: 'Real host Context/Loader/register/compositionInventory; synthetic profile/projection/agent services, no full host/UI/session/model', checks: [] }
 const check = (label, okay) => { report.checks.push({ label, passed: Boolean(okay) }); assert.ok(okay, label) }
@@ -91,7 +95,7 @@ try {
     const observed = {}
     try {
       for (const kind of ['native', 'plugin-adapter']) {
-        const plugins = kind === 'native' ? yaml.load(text, { schema: entryListSchema }) : toPluginRows(parseComposition(text), directory)
+        const plugins = kind === 'native' ? parseNative(text) : toPluginRows(parseComposition(text), directory)
         const id = kind + '-disabled-contract', start = calls.length
         disposers.push(await registry.register({ id, name: 'Synthetic disabled contract', plugins }))
         const declaration = (await registry.compositionInventory()).find((item) => item.id === id)

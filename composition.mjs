@@ -146,8 +146,11 @@ export const ROW_META = {
     label: '插件管理（安装 / 启停）',
     note: '供模型安装或启停插件；出厂状态由当前宿主的基础模式声明决定',
   },
-  'tool-presentation': { label: 'PTC 工具呈现' },
-  'tool-executor-ptc': { label: 'PTC 程序执行器', note: '通过 run_code 执行程序并调用工具，同时向模型提供工具 SDK' },
+  'tool-office': { label: 'Office 文档工具' },
+  'tool-document': { label: '文档工具' },
+  'tool-presentation': { label: 'PTC 工具呈现', note: '模型通过程序执行入口调用已启用的工具。' },
+  'tool-executor-ptc': { label: 'PTC 程序执行器', note: '模型通过 run_code 调用已启用的工具。' },
+  'tool-registry-ptc': { label: 'PTC 工具注册表', note: '模型通过 run_code 调用已启用的工具。' },
   present: { label: '交付文件（present）' },
   'custom-prompt-tool': { label: 'custom_prompt 工具', note: '关掉后无法用对话改提示词（设置页仍可用）' },
   'persistent-shell': { label: '持久 Shell' },
@@ -436,7 +439,7 @@ function ownKeyIndent(segmentText) {
 
 /** Regex matching a `disabled:` key at exactly one indentation depth. */
 function disabledLineAt(indent) {
-  return new RegExp(`^ {${String(indent)}}disabled:\\s*(.*)$`)
+  return new RegExp(`^ {${String(indent)}}disabled:[ \\t]*(.*)\\r?$`)
 }
 
 /**
@@ -640,6 +643,53 @@ export function collectRows(text) {
     const children = nested.map((child) => describeRow(child.id, child.text, []))
     return describeRow(segment.id, segment.text, children)
   })
+}
+
+const RENAMED_HOST_ROWS = new Map([
+  ['tool-office', 'tool-document'],
+  ['tool-executor-ptc', 'tool-registry-ptc'],
+])
+
+/** Use renamed factory modules when mounting and editing an existing composition. */
+export function adaptSavedComposition(text) {
+  if (![...RENAMED_HOST_ROWS.keys()].some((id) => text.includes(id))) return text
+  let base
+  try {
+    base = flattenRowObjects(collectRows(readBaseComposition(modeOf(text))))
+  } catch (error) {
+    if (isBaseCompositionUnavailable(error)) return text
+    throw error
+  }
+  const declared = new Map()
+  for (const match of text.matchAll(/^ *- id: (.+?)\s*$/gm)) {
+    const id = match[1].replace(/^['"]|['"]$/g, '')
+    declared.set(id, (declared.get(id) ?? 0) + 1)
+  }
+  const replacements = new Map()
+  for (const [from, to] of RENAMED_HOST_ROWS) {
+    if (declared.get(from) === 1 && !declared.has(to) && !base.has(from) &&
+        base.get(to)?.moduleName === '@deepseek-ai/dsh-' + to) replacements.set(from, to)
+  }
+  return replacements.size === 0 ? text : renameRows(text, replacements)
+}
+
+function renameRows(text, replacements, topLevel = true) {
+  const { lead, segments } = splitSegments(text, topLevel)
+  const rows = segments.map(({ id, text: body }) => {
+    const replacement = replacements.get(id)
+    if (replacement !== undefined) {
+      const oldModule = '@deepseek-ai/dsh-' + id
+      const namePattern = new RegExp('^ {' + ownKeyIndent(body) + '}name:[ \\t]*(.+?)[ \\t]*\\r?$')
+      const lines = body.split('\n')
+      const nameLine = lines.findIndex((line) => namePattern.exec(line)?.[1].replace(/^['"]|['"]$/g, '') === oldModule)
+      if (nameLine === -1) return body
+      lines[0] = lines[0].replace(id, replacement)
+      lines[nameLine] = lines[nameLine].replace(oldModule, '@deepseek-ai/dsh-' + replacement)
+      return lines.join('\n')
+    }
+    return topLevel && /^\s*group:\s*true\s*$/m.test(body) ? renameRows(body, replacements, false) : body
+  })
+  return lead + rows.join('')
 }
 
 /**

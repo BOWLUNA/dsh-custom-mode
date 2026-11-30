@@ -268,6 +268,8 @@ console.log('=== 4. 降级：读得到提示词、存得下提示词、开关被
   // 4d. 新建助手也给出类型化错误
   const created = createAssistant(rows, { name: '新助手' })
   check('降级态新建助手是类型化失败', created.ok === false && created.code === 'baseCompositionUnavailable', JSON.stringify(created).slice(0, 200))
+  const duplicate = createAssistant(rows, { name: 'Replica', from: 'custom' })
+  check('降级态复制返回类型化失败且不创建目录', duplicate.ok === false && duplicate.code === 'baseCompositionUnavailable' && !existsSync(join(userRoot, 'replica')))
 
   // 4e. 一旦组成可解析，同一套函数恢复正常（证明降级不是把功能改没了）
   setBaseCompositions(new Map([['standard', LEGACY_STANDARD]]))
