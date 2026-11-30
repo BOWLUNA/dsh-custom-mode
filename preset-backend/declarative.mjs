@@ -26,6 +26,7 @@
 import { existsSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { adaptSavedComposition } from '../composition.mjs'
 import { parseComposition, evaluateDisabledPredicate, profileContextPredicate } from './parse-composition.mjs'
 
 export const BACKEND_ID = 'declarative'
@@ -119,7 +120,7 @@ export function createDeclarativeBackend({ scope, log = console.log, warn = cons
   function buildDefinition(assistant) {
     const file = join(assistant.dir, 'agent.cordis.yml')
     if (!existsSync(file)) return null
-    const rows = parseComposition(readFileSync(file, 'utf8'))
+    const rows = parseComposition(adaptSavedComposition(readFileSync(file, 'utf8')))
     const plugins = toPluginRows(rows, assistant.dir)
     if (plugins.length === 0) return null
     const definition = { id: assistant.id, plugins }

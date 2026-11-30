@@ -84,6 +84,8 @@ Choose the creation starting settings first; a new assistant starts from Standar
 
 The prompt is stored in `prompt.md` and reread when the next model step is assembled. History and file import load a draft; saving writes it. A stale save is refused when the underlying file changed. `custom_prompt` asks for approval before it writes the same file. Turning off the Identity/persona row also turns off this prompt's injection.
 
+PTC routes enabled tools through the host's program runner, displayed as `run_code` on current hosts and `code_run` on older hosts. To see individual tools directly in a new session, choose Standard or turn off the PTC row in All factory rows and save.
+
 <a id="plugin-updates"></a>
 
 ## Upgrade, clone development, and removal
@@ -104,9 +106,9 @@ For source development, follow [the isolated setup](CONTRIBUTING.md#isolated-dev
 
 ## Compatibility and versioning
 
-Declared host range: `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0`
+Host range declared in this checkout: `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0`
 
-The plugin version is its own stable `x.y.z` line; it does not mirror DSH. On 2026-11-04 the public host tags were `latest=0.2.1-rc.5`, `next=0.2.2-rc.1`, and `alpha=0.2.2-alpha.3`. Tags move; the declared range and completed checks are separate facts. See [exact versions, acceptance limits and historical evidence](docs/CURRENT_COMPATIBILITY.md) for the tested scope.
+The plugin uses its own stable `x.y.z` version line. On 2026-11-30 the public host tags `latest` and `next` both pointed to `0.2.2-rc.5`, and `alpha` pointed to `0.2.3-alpha.3`. Support for the `0.2.3` prerelease starts with `0.2.3-alpha.3` in this source checkout. For published `2.3.1` and the current development checks, see [exact versions and results](docs/CURRENT_COMPATIBILITY.md).
 
 Release requires the compatibility and browser workflows. The unit runner, real prompt-component checks, packed-install checks and browser checks cover different boundaries. Windows/Electron, a real model response and GPU execution must each have their own evidence; they are not inferred from a page screenshot or unit count. Headless mode does not start an agent-preset session.
 

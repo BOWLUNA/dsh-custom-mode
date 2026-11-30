@@ -39,7 +39,7 @@ for (const mode of ['standard', 'ptc', 'minimal', 'cordis']) {
 }
 process.env.DSH_SHIPPED_PRESETS_DIR = shippedDir
 
-const { renderComposition, collectRows, modeOf, overridesOf, hasFailedPredicate, withPredicateCapabilities } = await import('../composition.mjs')
+const { adaptSavedComposition, renderComposition, collectRows, modeOf, overridesOf, hasFailedPredicate, withPredicateCapabilities } = await import('../composition.mjs')
 
 /** 把某个模式的基础文件换成给定内容，再渲染它。 */
 function renderWith(text, overrides = new Map()) {
@@ -386,6 +386,35 @@ console.log('=== 8. YAML 引号表达式与每请求宿主能力不改变默认�
   withPredicateCapabilities({ profileContext: { private: 'SYNTHETIC ONLY' } }, () => {
     check('快照只接纳显式布尔值，不保留服务对象', hasFailedPredicate(text) && collectRows(text)[0].disabled === true)
   })
+}
+
+console.log('\n=== 已保存组成的出厂行改名 ===')
+{
+  const office = "- id: tool-office\r\n  name: '@deepseek-ai/dsh-tool-office'\r\n  disabled: true\r\n  config:\r\n    maxImages: 12\r\n"
+  const ptc = '- id: tool-executor-ptc\r\n  name: "@deepseek-ai/dsh-tool-executor-ptc"\r\n'
+  const group = "- id: custom-group\r\n  name: 'cordis:group'\r\n  group: true\r\n  config:\r\n"
+  const nested = (text) => text.replace(/^(?=\S| )/gm, '    ')
+  const saved = '# 用户注释\r\n' + group + nested(ptc) + office
+  const document = office.replaceAll('tool-office', 'tool-document')
+  const registry = ptc.replaceAll('tool-executor-ptc', 'tool-registry-ptc')
+  const currentBase = document.replace('  disabled: true\r\n', '') + registry
+
+  renderWith(office + ptc)
+  check('旧宿主继续使用旧组成', adaptSavedComposition(saved) === saved)
+
+  renderWith(currentBase)
+  const adapted = adaptSavedComposition(saved)
+  check('新版替换已声明的精确模块，保留分组、引号、换行、注释与设置', adapted === '# 用户注释\r\n' + group + nested(registry) + document)
+  const overrides = overridesOf(adapted, 'standard')
+  check('保存沿用旧行的关闭选择', overrides['tool-document'] === false && collectRows(renderComposition('standard', overrides)).find((row) => row.id === 'tool-document')?.disabled === true)
+  check('改名后的组成重复适配保持不变', adaptSavedComposition(adapted) === adapted)
+
+  const custom = office.replace('@deepseek-ai/dsh-tool-office', './own-tool.mjs')
+  check('相同 id 的自有模块保持原样', adaptSavedComposition(custom) === custom)
+  check('目标 id 已存在时保留两个原始行', adaptSavedComposition(office + document) === office + document)
+  check('旧 id 重复时保留原始行', adaptSavedComposition(office + office) === office + office)
+  renderWith(currentBase.replace('@deepseek-ai/dsh-tool-document', './different-tool.mjs'))
+  check('宿主使用同名自有模块时保持原样', adaptSavedComposition(office) === office)
 }
 
 rmSync(dir, { recursive: true, force: true })

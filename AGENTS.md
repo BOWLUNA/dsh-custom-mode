@@ -78,10 +78,10 @@ CDP_PORT=9222 node tools/screenshots/run-shots-en.mjs "http://127.0.0.1:3081/?to
    unwritable `DSH_HOME` is reported and the boot continues.
 9. **`preset/prompt.md` and `preset/preset.yml` are user data.** Tests must write to temporary paths
    (`DSH_CUSTOM_PROMPT_PATH`, or copy the module into a temp directory and import it from there).
-10. **支持策略：当前通道都要实测。** 2026-11-04 核对 npm，`latest`
-    是 **`0.2.1-rc.5`**，`next` 是 **`0.2.2-rc.1`**，`alpha` 是 **`0.2.2-alpha.3`**，均为预发布宿主。
-    `test.yml` 和 `browser.yml` 都测这三个通道，`release.yml` 必须等待这两个可复用工作流成功。
-    **`0.1.7-rc.2`** 与 **`0.2.0-rc.2`** 仍保留单元和启动回归腿。Node20只跑旧宿主单元腿；新alpha要求Node≥24.9。
+10. **支持策略：当前通道都要实测。** 2026-11-30 核对 npm，`latest` 与 `next` 均为
+    **`0.2.2-rc.5`**，`alpha` 为 **`0.2.3-alpha.3`**。
+    `test.yml` 和 `browser.yml` 覆盖两个不同的当前版本，`release.yml` 等待这两个可复用工作流成功。
+    **`0.1.7-rc.2`**、**`0.2.0-rc.2`** 与 **`0.2.1-rc.5`** 保留单元和启动回归。Node20 仅用于最早两个宿主的单元回归，当前宿主要求 Node ≥ 24.9。
     `tools/prompt-contract-check.mjs --host-install <exact-host>` 在Node24腿运行真实提示词/工作目录组件合约，使用合成会话和文件系统，不调用模型。
     更早的线
     （`0.1.5-rc.3`、`0.1.6-alpha.*`）共用同一套机制，peer 范围仍然接纳，

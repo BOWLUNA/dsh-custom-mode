@@ -60,6 +60,7 @@ import { basename, dirname, join } from 'node:path'
 import { PROMPT_PATH, COMPOSITION_PATH, ROUTE_PATH, PRESET_DIR, dshHome } from './paths.mjs'
 import { ensureUnsetDefaultPreset } from './defaults.mjs'
 import {
+  adaptSavedComposition,
   allowlistOverrides,
   applyRowExclusivity,
   BASE_MODE_IDS,
@@ -413,7 +414,7 @@ export function readState(rows, id, options = {}) {
   const revision = stateRevision(directory)
   const composition = compositionFile(directory)
   if (!existsSync(composition)) return { ok: false, code: 'compositionMissing', params: { path: composition }, error: '找不到组成文件：' + composition }
-  const text = readFileSync(composition, 'utf8')
+  const text = adaptSavedComposition(readFileSync(composition, 'utf8'))
   const mode = modeOf(text)
   const prompt = readPrompt(directory)
   const meta = readPresetMeta(directory)
@@ -899,7 +900,7 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
     // （抛上去就变成 500 internalError，页面只能显示 Node 的原始错误串）。
     let text
     try {
-      text = readFileSync(fromComposition, 'utf8')
+      text = adaptSavedComposition(readFileSync(fromComposition, 'utf8'))
     } catch (error) {
       return { ok: false, code: 'compositionMissing', params: { path: fromComposition, detail: describe(error) }, error: '读不到源助手的组成文件：' + describe(error) }
     }
@@ -1070,7 +1071,7 @@ export function repairComposition(rows, input) {
   if (conflict !== null) return conflict
   const file = compositionFile(directory)
   if (!existsSync(file)) return { ok: false, code: 'compositionMissing', params: { path: file }, error: '找不到组成文件：' + file }
-  const text = readFileSync(file, 'utf8')
+  const text = adaptSavedComposition(readFileSync(file, 'utf8'))
   // 两类"这一行在本机起不来"，必须**都**关掉：
   //  ① 模块装不上 —— 我们自己在 node_modules 里查得出来（`unresolvableRows`）；
   //  ② 装配期失败（"服务等不到"之类）—— 只有宿主知道，写在它给的 `broken` 里。
@@ -1420,7 +1421,7 @@ export function apply(ctx) {
         // 这一步把它变成一条指名道姓的日志。
         for (const target of targets) {
           try {
-            const text = readFileSync(join(target.dir, 'agent.cordis.yml'), 'utf8')
+            const text = adaptSavedComposition(readFileSync(join(target.dir, 'agent.cordis.yml'), 'utf8'))
             const bad = unresolvableRows(text)
             if (bad.length > 0) {
               console.error(

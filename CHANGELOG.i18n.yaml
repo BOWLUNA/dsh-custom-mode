@@ -1,5 +1,5 @@
 # 双语配对一致性记录：两侧在「上次确认一致」时的 git blob 哈希。
 # 两份文档权威相同——改完任意一侧，请把另一侧也改掉，然后重新记录：
 #   node tools/verify-translation-pairing.mjs --write
-CHANGELOG.md: a870a6925bb76200b9120fbc682d89464e73465d
-CHANGELOG.zh.md: 2383dcb7a28941fc0d92e23c1a0cc8f8a86c0d95
+CHANGELOG.md: 2ada4524a637078b710f4872677e472d69127884
+CHANGELOG.zh.md: cc654ee376aef900b5d82409afd1ddadb5800b07
