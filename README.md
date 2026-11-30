@@ -84,7 +84,7 @@ Choose the creation starting settings first; a new assistant starts from Standar
 
 The prompt is stored in `prompt.md` and reread when the next model step is assembled. History and file import load a draft; saving writes it. A stale save is refused when the underlying file changed. `custom_prompt` asks for approval before it writes the same file. Turning off the Identity/persona row also turns off this prompt's injection.
 
-PTC routes enabled tools through the host's program runner, displayed as `run_code` on current hosts and `code_run` on older hosts. To see individual tools directly in a new session, choose Standard or turn off the PTC row in All factory rows and save.
+PTC routes enabled tools through DSH's `run_code` program runner. To see individual tools directly in a new session, choose Standard or turn off the PTC row in All shipped rows and save.
 
 <a id="plugin-updates"></a>
 
@@ -106,7 +106,7 @@ For source development, follow [the isolated setup](CONTRIBUTING.md#isolated-dev
 
 ## Compatibility and versioning
 
-Host range declared in this checkout: `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0`
+This checkout declares `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0` as its DSH host range.
 
 The plugin uses its own stable `x.y.z` version line. On 2026-11-30 the public host tags `latest` and `next` both pointed to `0.2.2-rc.5`, and `alpha` pointed to `0.2.3-alpha.3`. Support for the `0.2.3` prerelease starts with `0.2.3-alpha.3` in this source checkout. For published `2.3.1` and the current development checks, see [exact versions and results](docs/CURRENT_COMPATIBILITY.md).
 
