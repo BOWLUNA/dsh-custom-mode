@@ -13,6 +13,7 @@ mirrored the DSH release) and are kept as history.
 - Verify DSH `0.2.2-rc.5` and `0.2.3-alpha.3` in CI. The `latest` and `next` tags share one test target, and older host regressions stay in the matrix.
 - Label the Office, document and PTC tools in Chinese and English. Explain how PTC presents tools through the program runner.
 - Keep existing assistants usable on DSH `0.2.3-alpha.3` when the host renames its Office and PTC modules. Preserve switch settings when opening, saving or duplicating an assistant.
+- Show the host compatibility message when duplicating an assistant requires a factory composition the host cannot provide.
 
 ## [2.3.1] — 2026-11-04
 

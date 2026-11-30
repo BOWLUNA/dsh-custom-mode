@@ -915,18 +915,9 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
     //
     // `readPrompt` 的失败形状已经是带 code 的类型化错误（页面按词典渲染），所以直接透传。
     if (sourcePrompt.ok !== true) return sourcePrompt
-    // 复制走的是"照抄源助手的开关再重渲染"，所以源里若踩着互斥，抄过来还是踩 —— 与保存路径同一条
-    // 自动避让（见 applyRowExclusivity）。不这么做的话，从这里能造出一个**必然 broken** 的新助手，
-    // 而 broken 的模式会被静默丢掉。取不到出厂组成时保持原样：渲染那一步会走既有的降级/自检。
-    let sourceOverrides = overridesOf(text, sourceMode)
-    try {
-      sourceOverrides = Object.fromEntries(applyRowExclusivity(sourceMode, new Map(Object.entries(sourceOverrides))).overrides)
-    } catch (error) {
-      if (!isBaseCompositionUnavailable(error)) throw error
-    }
     source = {
       mode: sourceMode,
-      overrides: sourceOverrides,
+      composition: text,
       prompt: sourcePrompt.text,
       description: readPresetMeta(fromDir).description,
     }
@@ -960,7 +951,10 @@ export function createAssistant(rows, input, templateDir = packagedPresetDir()) 
   let composition
   try {
     if (source !== null) {
-      composition = renderComposition(source.mode, source.overrides, { modeName: name, assistantId: id })
+      // 复制保留源助手的开关设置，并沿用保存时的互斥规则。
+      const overrides = new Map(Object.entries(overridesOf(source.composition, source.mode)))
+      const exclusive = applyRowExclusivity(source.mode, overrides)
+      composition = renderComposition(source.mode, exclusive.overrides, { modeName: name, assistantId: id })
     } else if (posture !== null && posture.hands === 'allow') {
       const exclusive = applyRowExclusivity(posture.base, allowlistOverrides(posture.base, posture.allow))
       composition = renderComposition(posture.base, exclusive.overrides, { modeName: name, assistantId: id })

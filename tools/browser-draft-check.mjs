@@ -189,8 +189,12 @@ async function language(session, label) {
 async function pickAssistant(session, name) {
   // The API can expose a newly created assistant before the page's own follow-up
   // reload finishes. Wait for that UI operation before touching its native menu.
-  await session.waitFor(`document.querySelector('.cpfe')?.getAttribute('aria-busy') === 'false' && document.querySelector('.cpfe-picker button')?.disabled === false`, { label: 'assistant picker finishes loading' })
-  await realSelector(session, '.cpfe-picker button')
+  await session.waitFor(`(() => {
+    const button = document.querySelector('.cpfe-picker button');
+    if (!button || button.disabled || document.querySelector('.cpfe')?.getAttribute('aria-busy') !== 'false') return false;
+    if (button.getAttribute('aria-expanded') !== 'true') button.click();
+    return true;
+  })()`, { label: 'assistant picker finishes loading' })
   await session.waitFor(`document.querySelector('[role=menuitem]') !== null`, { label: 'native assistant menu opens' })
   const picked = await session.evaluate(`(() => {
     const item = [...document.querySelectorAll('[role=menuitem]')].find(el => (el.textContent || '').trim().startsWith(${JSON.stringify(name)}));
