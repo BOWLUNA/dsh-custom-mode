@@ -31,8 +31,14 @@ try {
   if (nativeCwd) ctx.systemPrompt.variable('cwd', (context) => context.agent?.session.header.cwd)
   const notices = [], changes = []
   let current = '/fixture/current'
+  let directoryProjection
   const session = { header: { cwd: '/fixture/original' }, append(type, data) {
-    assert.equal(type, 'working-directory/change'); changes.push(data.cwd); current = data.cwd
+    // Let the exact host decide which event updates its working-directory projection.
+    const next = directoryProjection.apply(current, { type, data })
+    assert.equal(next, data.cwd)
+    assert.notEqual(next, current)
+    current = next
+    changes.push(type)
   } }
   if (!nativeCwd) {
     const { WorkingDirectoryService } = await load('dsh-working-directory')
@@ -43,7 +49,10 @@ try {
       processPath(target) { return target.path },
     })
     ctx.provide('sessionProjections', {
-      register() { return { stateOf: (wanted) => wanted === session ? current : null } },
+      register(projection) {
+        directoryProjection = projection
+        return { stateOf: (wanted) => wanted === session ? current : null }
+      },
       stateOf: (wanted) => wanted === session ? current : null,
     })
     workingDirectoryFiber = ctx.plugin(WorkingDirectoryService, { defaultDirectory: '/fixture/fallback-from-host-config' })
@@ -83,7 +92,7 @@ try {
   if (!nativeCwd) assert.ok(!defaultPrompt.includes('Your working directory is'))
   assert.equal(readFileSync(prompt, 'utf8'), text)
   completed = true
-  console.log(JSON.stringify({ version, nativeCwd, realRegistryAssembleAndRender: true, realWorkingDirectoryServiceLifecycleAndEnsure: !nativeCwd, originalPromptUnchanged: true, customSuffixPreserved: true, currentDirectoryChangesReflected: true, missingDirectoryRestoredBeforeRendering: !nativeCwd, defaultSuffixRenders: true, bracesNotRescanned: true, boundary: 'Synthetic session/filesystem projections; no full agent loop, server, browser, model or GPU' }, null, 2))
+  console.log(JSON.stringify({ version, nativeCwd, realRegistryAssembleAndRender: true, realWorkingDirectoryServiceLifecycleAndEnsure: !nativeCwd, originalPromptUnchanged: true, customSuffixPreserved: true, currentDirectoryChangesReflected: true, missingDirectoryRestoredBeforeRendering: !nativeCwd, directoryChangeEvent: changes[0] ?? null, defaultSuffixRenders: true, bracesNotRescanned: true, boundary: 'Synthetic session/filesystem projections; no full agent loop, server, browser, model or GPU' }, null, 2))
 } finally {
   if (defaultScope) await defaultScope.dispose()
   if (scope) await scope.dispose()

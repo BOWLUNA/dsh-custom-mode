@@ -2033,3 +2033,22 @@ node tools/compat-check.mjs --host-install "<exact-host-install>" --out "<new-ev
 实际分发资产：插件184539字节、SHA256 `b5945b4462fca82e8da97856a357afc666c20eccc3bcc1b87c914f021b2a3a24`；预设16672字节、`dc982f92fc2bbb102e269539353714cca5d8d5b166ebd6cceab557a395bde294`；散列清单184字节、`f1b56bc025f82a49354373610352763339261b017b22aa7319f7d4cf1f25bbc7`。npm SHA1为`8026f496b4006c1974b1229ed06082cf38681d2c`，SRI为`sha512-cBfVJohMsxKd1UVpkg3ZPJXUrdn98Lzf7arpl0OQZ1oQbLQJIM+18hJyr8qpVmLk/L5mMVhtMlDVLWPn7jN/8g==`。
 
 首次公开对比（`PUBLIC-DISTRIBUTION-01.json`：17通过、1失败）因Windows ZIP字节预期而拒绝预设，该失败继续保留。诊断证实六项解压载荷、manifest和时间戳一致，压缩长度解释全部209字节差，另有平台create_system及偏移不同；未推断远端压缩器版本。Windows CRLF散列输出同样保留作本地预期，不用于公开散列；未放宽校验器按独立审计的实际公开资产再次通过。这些发布检查不新增Electron、真实模型/GPU、操作系统输入法、严格同文档前端HMR或本机Windows POSIX文件名验收。上方准备记录保留为历史，仅更新限定的非包收尾文档与配对记录。
+
+<a id="current-hosts-20261130"></a>
+
+## 40. 当前 DSH 宿主（2026-11-30）
+
+Linux x64 隔离 Web 检查使用 Node `24.22.3`，运行源码为 `f7e4fa1db2f4821ab07700faffd45fdee452cfe3`。打包安装、设置页渲染和宿主升级检查使用同一个归档，SHA256 为 `351f0984cf06f9b3639cd6bab94d8e715f1dc0572b185bc6677cf9cecab58920`。
+
+| 检查 | DSH `0.2.2-rc.5` | DSH `0.2.3-alpha.3` |
+| --- | --- | --- |
+| 已登记测试 | 20 个套件，1326 项通过 | 20 个套件，1326 项通过 |
+| `compat-check.mjs`，含 npm 打包和启动 | 8/8 | 8/8 |
+| `prompt-contract-check.mjs`，宿主目录恢复事件 | `working-directory/change` | `workspace-root/change` |
+| `disabled-contract-check.mjs`，宿主 YAML 与 Loader | 70/70 | 70/70 |
+| 设置页渲染与市场开关 | 74/74，市场 10/10 | 74/74，市场 10/10 |
+| 官方更新和回滚 API，回环仓库 | 24/24 | 24/24 |
+
+升级测试在 RC5 创建助手，关闭 Office、开启 PTC，再沿用同一个合成 profile 启动 alpha.3。七项检查全部通过。重新打开助手后，两个改名的行沿用已保存的状态。启动和状态读取逐字节保留了 `agent.cordis.yml`、`preset.yml` 与 `prompt.md`。复制助手保留了提示词和开关设置。显式保存写入当前模块名，提示词与元数据保持原有字节。
+
+提示词和条件行检查使用真实宿主组件，测试中的会话与文件系统为合成环境。原生更新检查使用宿主包管理 API 和回环仓库。Windows CI、完整浏览器工作流及合并状态见 [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26)。

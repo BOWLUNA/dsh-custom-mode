@@ -2164,3 +2164,22 @@ The [2.3.1 release](https://github.com/BOWLUNA/dsh-custom-mode/releases/tag/v2.3
 Actual distributed assets: plugin 184539 bytes / SHA256 `b5945b4462fca82e8da97856a357afc666c20eccc3bcc1b87c914f021b2a3a24`; preset 16672 bytes / `dc982f92fc2bbb102e269539353714cca5d8d5b166ebd6cceab557a395bde294`; checksum list 184 bytes / `f1b56bc025f82a49354373610352763339261b017b22aa7319f7d4cf1f25bbc7`. npm SHA1 is `8026f496b4006c1974b1229ed06082cf38681d2c`; SRI is `sha512-cBfVJohMsxKd1UVpkg3ZPJXUrdn98Lzf7arpl0OQZ1oQbLQJIM+18hJyr8qpVmLk/L5mMVhtMlDVLWPn7jN/8g==`.
 
 The first public comparison (`PUBLIC-DISTRIBUTION-01.json`: 17 passed, one failed) rejected the preset against a Windows ZIP byte expectation. That failure remains preserved. Diagnosis proved all six decompressed payloads, manifest and timestamp identical; compressed lengths explain the complete 209-byte size difference, with platform create_system and offsets also differing. The remote compressor version was not inferred. Windows CRLF checksum output was likewise retained as a local expectation, not used as the public hash. The unchanged verifier then passed against independently audited actual public assets. These publication checks do not add Electron, real-model/GPU, OS IME, strict same-document frontend HMR or local Windows POSIX-filename acceptance. The preparation record above remains historical; only the allowlisted non-package closeout documents and pairing records were updated.
+
+<a id="current-hosts-20261130"></a>
+
+## 40. Current DSH hosts (2026-11-30)
+
+The isolated Linux x64 Web checks used Node `24.22.3` and runtime source `f7e4fa1db2f4821ab07700faffd45fdee452cfe3`. The pack/install, rendered settings and host-upgrade checks used the same archive, SHA256 `351f0984cf06f9b3639cd6bab94d8e715f1dc0572b185bc6677cf9cecab58920`.
+
+| Check | DSH `0.2.2-rc.5` | DSH `0.2.3-alpha.3` |
+| --- | --- | --- |
+| Registered tests | 20 suites, 1326 passed | 20 suites, 1326 passed |
+| `compat-check.mjs`, including npm pack and boot | 8/8 | 8/8 |
+| `prompt-contract-check.mjs`, native recovery event | `working-directory/change` | `workspace-root/change` |
+| `disabled-contract-check.mjs`, native YAML and Loader | 70/70 | 70/70 |
+| Rendered settings and marketplace switch | 74/74, marketplace 10/10 | 74/74, marketplace 10/10 |
+| Official update/rollback API with loopback registry | 24/24 | 24/24 |
+
+The upgrade test created an assistant in RC5 with Office disabled and PTC enabled, then started alpha.3 using the same synthetic profile. All seven checks passed. The reopened assistant had the two renamed rows and kept their saved states. Startup and the state read preserved `agent.cordis.yml`, `preset.yml` and `prompt.md` byte for byte. Duplicating the assistant kept its prompt and switch settings. An explicit save wrote the current module names and kept the original metadata and prompt bytes.
+
+The prompt and conditional-row checks exercise the host components with synthetic session and filesystem projections. The native update tests use the package manager API and a loopback registry. Windows CI, the complete browser workflow and the final merge are tracked on [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26).

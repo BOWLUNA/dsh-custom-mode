@@ -2,6 +2,41 @@
 
 English | [中文](CURRENT_COMPATIBILITY.zh.md)
 
+<a id="233-validation"></a>
+<a id="current-source-compatibility"></a>
+
+## 2.3.3 compatibility
+
+This fork of `2.3.2` keeps the French interface and adds DSH `0.3.0-rc.1` to the declared host range. Version `2.3.3` also carries the host compatibility changes from [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26) and [PR 27](https://github.com/BOWLUNA/dsh-custom-mode/pull/27).
+
+On Windows with DSH `0.3.0-rc.1`, the registered suite passed 20 suites with 1333 checks and zero failures against the installed host, and the packed plugin installed and booted a Web profile. That boot is a registration and startup result, not a rendered-page check. The browser gate was not run for this version. Electron, real-model responses and GPU execution remain separately unverified.
+
+The verification evidence recorded for `2.3.2` below still describes that package.
+
+<a id="232-validation"></a>
+
+## 2.3.2 compatibility and distribution
+
+On 2026-11-30, the npm `latest` and `next` tags both pointed to DSH `0.2.2-rc.5`, and `alpha` pointed to `0.2.3-alpha.3`. CI uses these two exact hosts on Node 24 and keeps older regression targets. [DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) · [DSH 0.2.3-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.3)
+
+When the current factory composition declares the renamed Office and PTC modules, the plugin uses those module names to mount and display an existing assistant. It keeps the assistant's switch settings and leaves the composition file untouched when loading. Saving the assistant or applying a composition repair writes the current factory row names.
+
+Version `2.3.2` includes the host compatibility changes from [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26). The [exact-host measurements](MEASUREMENTS.md#current-hosts-20261130) identify the source and archive they tested.
+
+The measurements cover the Web profile. Electron, real-model responses and GPU execution require separate verification.
+
+Version `2.3.2` is available on npm and GitHub Releases. Tag `v2.3.2` and the npm `gitHead` for the exact version and `latest` point to `d0b4a128daa3d87bcddb70533daca275793f2b01`. The 13 compatibility and browser jobs and the publishing job passed. [npm](https://www.npmjs.com/package/dsh-custom-mode/v/2.3.2) · [GitHub Releases](https://github.com/BOWLUNA/dsh-custom-mode/releases/tag/v2.3.2) · [Release workflow](https://github.com/BOWLUNA/dsh-custom-mode/actions/runs/46472896805)
+
+On Linux with Node `24.22.3`, each target host passed 20 suites with 1327 checks and 28 full runtime checks. The browser draft flow passed all 49 assertions on both hosts.
+
+Both public plugin downloads returned HTTP 200 and matched the locally tested archive byte for byte. All 32 plugin files and five GitHub preset files matched the tag. The preset manifest matched the tagged template, and the downloaded checksum file verified both archives.
+
+| Downloaded asset | Bytes | SHA256 |
+| --- | --- | --- |
+| npm / GitHub `dsh-custom-mode-2.3.2.tgz` | 185455 | `2e88d8718df0e2c4fda80ddbbd0efee08edeea9721fb9ca6d7cec4f0dfcc187d` |
+| GitHub `dsh-custom-mode.dshpreset` | 16672 | `dfe5842b2ed4835554f75f79527329766b29b603a7ff6afe6c213acb0ebc2a3a` |
+| GitHub `SHA256SUMS` | 184 | `28f51424dd011b4124847e3079406fb9c3c9a99c368d174808aa4751c89adcfc` |
+
 <a id="231-validation"></a>
 
 ## 2.3.1 release and verification

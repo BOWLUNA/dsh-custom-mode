@@ -2,6 +2,41 @@
 
 [English](CURRENT_COMPATIBILITY.md) | 中文
 
+<a id="233-validation"></a>
+<a id="当前源码兼容性"></a>
+
+## 2.3.3 兼容性
+
+本分支基于 `2.3.2`，保留法语界面，并把 DSH `0.3.0-rc.1` 加入声明的宿主范围。`2.3.3` 同时包含 [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26) 与 [PR 27](https://github.com/BOWLUNA/dsh-custom-mode/pull/27) 的宿主兼容改动。
+
+在 Windows 上以 DSH `0.3.0-rc.1` 实测时，注册套件对已安装宿主通过 20 个套件 / 1333 项检查、零失败；打包后的插件也完成安装并启动了 Web 配置。该启动结果只证明注册与启动，不是渲染页面的检查。本版本未运行浏览器闸门。Electron、真实模型回复与 GPU 执行仍未单独验证。
+
+下文记录的 `2.3.2` 验证证据仍描述那个包。
+
+<a id="232-validation"></a>
+
+## 2.3.2 兼容性与分发
+
+2026-11-30，npm 的 `latest` 和 `next` 均指向 DSH `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。CI 在 Node 24 上覆盖这两个精确版本，并保留旧宿主回归。[DSH 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5) · [DSH 0.2.3-alpha.3](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.3)
+
+当前宿主的出厂组成声明了改名后的 Office 和 PTC 模块时，插件使用新模块名挂载和显示已有助手，保留助手的开关设置，加载时保持磁盘上的组成文件原样。保存助手或应用组成修复时写入当前出厂行名。
+
+版本 `2.3.2` 包含 [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26) 的宿主兼容性更新。[精确宿主实测记录](MEASUREMENTS.zh.md#current-hosts-20261130)列出了相应的测试源码和归档。
+
+这些实测覆盖 Web profile。Electron、真实模型响应和 GPU 执行需分别验证。
+
+版本 `2.3.2` 已在 npm 和 GitHub Releases 发布。标签 `v2.3.2`、npm 精确版本与 `latest` 的 `gitHead` 均指向 `d0b4a128daa3d87bcddb70533daca275793f2b01`。13 项兼容性与浏览器任务及发布任务均成功。[npm](https://www.npmjs.com/package/dsh-custom-mode/v/2.3.2) · [GitHub Releases](https://github.com/BOWLUNA/dsh-custom-mode/releases/tag/v2.3.2) · [发布工作流](https://github.com/BOWLUNA/dsh-custom-mode/actions/runs/46472896805)
+
+在 Linux 和 Node `24.22.3` 上，两个目标宿主均通过 20 个套件的 1327 项检查和 28 项完整运行检查。两边的浏览器草稿流程均通过 49 项断言。
+
+两个渠道的公开插件下载均返回 HTTP 200，归档与本地实测包逐字节一致。插件包的 32 个文件和 GitHub 预设包的五个预设文件均与标签吻合。预设 manifest 与标签对应的模板吻合，下载的校验文件验证了两个归档。
+
+| 下载资产 | 字节数 | SHA256 |
+| --- | --- | --- |
+| npm / GitHub `dsh-custom-mode-2.3.2.tgz` | 185455 | `2e88d8718df0e2c4fda80ddbbd0efee08edeea9721fb9ca6d7cec4f0dfcc187d` |
+| GitHub `dsh-custom-mode.dshpreset` | 16672 | `dfe5842b2ed4835554f75f79527329766b29b603a7ff6afe6c213acb0ebc2a3a` |
+| GitHub `SHA256SUMS` | 184 | `28f51424dd011b4124847e3079406fb9c3c9a99c368d174808aa4751c89adcfc` |
+
 <a id="231-validation"></a>
 
 ## 2.3.1 发布与验收
