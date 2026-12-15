@@ -26,6 +26,11 @@ const REPO = dirname(dirname(fileURLToPath(import.meta.url)))
 const BUNDLE = join(REPO, 'client.js')
 const ATOMS = '@deepseek-ai/dsh-client-ui-primitives'
 
+// Node exposes a host-OS `navigator.language` (fr-CH on this machine). The
+// no-locale fallback tests assert the built-in English default, so pin the
+// browser language to "none" instead of depending on the developer's locale.
+Object.defineProperty(globalThis, 'navigator', { value: { language: '' }, configurable: true })
+
 let passed = 0
 let failed = 0
 const check = (label, condition, detail = '') => {
@@ -182,7 +187,7 @@ console.log('=== 1. 注册进 settings.section 的那一条 ===')
 console.log()
 console.log('=== 2. 失败策略：缺服务也不能把整页拖垮 ===')
 {
-  // 没有 locale：标签要退回内置中文词典，而不是抛异常。
+  // 没有 locale：标签要退回内置默认词典，而不是抛异常。
   const noLocale = makeCtx({ withLocale: false })
   let threwLocale = null
   try {
@@ -192,6 +197,7 @@ console.log('=== 2. 失败策略：缺服务也不能把整页拖垮 ===')
   }
   check('缺 locale 时不抛异常', threwLocale === null, String(threwLocale && threwLocale.message))
   check('缺 locale 时仍然完成注册', noLocale.seen.registered !== null)
+  check('缺 locale 时导航标签使用内置默认英文', noLocale.seen.registered?.options?.label?.() === 'Custom mode', String(noLocale.seen.registered?.options?.label?.()))
 
   // 没有 slots：整块不注册，但页面（以及其它设置页）不受影响。
   const noSlots = makeCtx({ withSlots: false })
@@ -225,10 +231,10 @@ console.log('=== 3. 壳的词典查不到时：内置词典兜底，绝不显示
   check('导航标签不再是裸键 nav', label?.() !== 'nav', String(label?.()))
   check('导航标签落到内置中文词典', label?.() === '自定义模式', String(label?.()))
 
-  // 完全没有 locale 服务、也没有浏览器语言时，用英文。裸键仍然不允许。
+  // 没有 locale 服务时，工厂提供英文 fallback；词典损坏时仍用当前中文。
   const none = makeCtx({ withLocale: false })
   exports.apply(none.ctx)
-  check('没有 locale 服务时导航标签回退到英文', none.seen.registered?.options?.label?.() === 'Mode personnalisé', String(none.seen.registered?.options?.label?.()))
+  check('没有 locale 服务时导航标签回退到英文', none.seen.registered?.options?.label?.() === 'Custom mode', String(none.seen.registered?.options?.label?.()))
 }
 
 console.log()

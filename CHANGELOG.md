@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.3.4] — 2026-12-15
+
+This fork release keeps the French interface and adds DSH `0.3.0-rc.2` to the declared host and peer ranges. The plugin logic and existing support lines are otherwise unchanged. RC.2 compatibility is declared for package resolution; the host's exact APIs are covered by the existing tests where available.
+
 English | [中文](CHANGELOG.zh.md)
 
 The version number is this package's **own stable line** (`1.0.0`, `1.0.1`, …) and every publish gets

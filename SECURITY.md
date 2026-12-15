@@ -23,13 +23,14 @@ platform limits are maintained in [CURRENT_COMPATIBILITY.md](docs/CURRENT_COMPAT
 
 | Plugin version | DSH version | Status |
 | --- | --- | --- |
+| `2.3.4` | See the declared range and exact-host evidence in [current compatibility](docs/CURRENT_COMPATIBILITY.md#234-validation) | **Supported declared range** |
 | `2.3.3` | See the declared range and exact-host evidence in [current compatibility](docs/CURRENT_COMPATIBILITY.md#233-validation) | **Supported declared range** |
 | `2.3.2` | See the declared range and exact-host evidence in [current compatibility](docs/CURRENT_COMPATIBILITY.md#232-validation) | **Supported declared range** |
 
 This records the current package's compatibility and verification scope. It does not define a security
 support expiry date or a backport schedule.
 
-See the [compatibility record](docs/CURRENT_COMPATIBILITY.md#233-validation) for host checks and the scope of verification for each release.
+See the [compatibility record](docs/CURRENT_COMPATIBILITY.md#234-validation) for host checks and the scope of verification for each release.
 
 ## Historical Records
 

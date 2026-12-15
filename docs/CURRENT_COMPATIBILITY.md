@@ -2,8 +2,16 @@
 
 English | [中文](CURRENT_COMPATIBILITY.zh.md)
 
-<a id="233-validation"></a>
+<a id="234-validation"></a>
 <a id="current-source-compatibility"></a>
+
+## 2.3.4 compatibility
+
+This fork keeps the French interface and adds DSH `0.3.0-rc.2` to the declared host and peer ranges. On Windows with Node `26.13.1`, the registered suite passed 20 suites with 1334 checks and zero failures against the local fixture. The browser gate and an Electron rendered-page check remain separate; real-model responses and GPU execution are unverified. The official schema validators were not run on this Windows host because the required no-follow/nonblocking primitives are unavailable there.
+
+The verification evidence recorded for `2.3.3` below still describes that package.
+
+<a id="233-validation"></a>
 
 ## 2.3.3 compatibility
 

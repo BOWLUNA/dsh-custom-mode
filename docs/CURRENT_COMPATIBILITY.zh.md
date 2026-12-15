@@ -2,8 +2,16 @@
 
 [English](CURRENT_COMPATIBILITY.md) | 中文
 
-<a id="233-validation"></a>
+<a id="234-validation"></a>
 <a id="当前源码兼容性"></a>
+
+## 2.3.4 兼容性
+
+本分支保留法语界面，并在 host 与 peer 范围中加入 DSH `0.3.0-rc.2`。在 Windows / Node `26.13.1` 上，注册套件对本地夹具通过 20 个套件 / 1334 项检查、零失败。浏览器闸门与 Electon 渲染检查另行记录；真实模型回复与 GPU 执行尚未验证。官方方案校验器未在此 Windows 宿主上运行，因为所需的 no-follow/nonblocking 原语不可用。
+
+下方记录的 `2.3.3` 验证证据仍然只描述那个包。
+
+<a id="233-validation"></a>
 
 ## 2.3.3 兼容性
 

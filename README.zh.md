@@ -34,14 +34,14 @@
 
 ```sh
 dsh --version
-dsh plugin --profile web add dsh-custom-mode@2.3.3
+dsh plugin --profile web add dsh-custom-mode@2.3.4
 ```
 
 用原有启动方式重启为该 Web profile 提供服务的进程。本地 CLI 的既有启动形式是 `dsh web --port 3081 --no-open`；选择空闲端口，打开该进程打印的地址。只重启这个实例。安装 bundle 不会刷新已经运行的宿主。
 
 ### 桌面端与 Windows
 
-在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.3`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
+在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.4`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
 
 Windows 上可在 PowerShell 中用宿主提供的 `dsh` 执行上面的 npm 安装命令。只有可选的 clone 安装脚本需要 Git Bash，另需 Node.js 和 npm。PATH 中没有 `dsh` 时，使用宿主自带启动器，或将 `dsh` 替换为 `node "<host-install>/node_modules/@deepseek-ai/dsh/lib/bin.js"`。除非宿主确实装在本插件目录中，否则不要把这个路径指向插件目录。
 
@@ -106,7 +106,7 @@ PTC 通过 DSH 的 `run_code` 程序执行入口调用已启用的工具。如�
 
 ## 兼容与版本
 
-当前源码声明的宿主范围为 `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0 || 0.3.0-rc.1`。
+当前源码声明的宿主范围为 `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`。
 
 插件使用独立的稳定 `x.y.z` 版本号。2026-11-30，DSH 的 `latest` 和 `next` 均指向 `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。插件 `2.3.2` 从 `0.2.3-alpha.3` 开始支持 DSH 的 `0.2.3` 预发布线。参见[精确版本与结果](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 

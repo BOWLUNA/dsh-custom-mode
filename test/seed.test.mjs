@@ -35,7 +35,7 @@ const check = (label, condition, detail = '') => {
 }
 
 const { seedPreset, seedPresetWithLog, packagedPresetDir, starterComposition, PRESET_FILES, dropShippedDescription, SHIPPED_DESCRIPTIONS } = await import('../seed.mjs')
-const { baseCompositionPath, unresolvableRows } = await import('../composition.mjs')
+const { baseCompositionPath, unresolvableRows, setKnownModuleNames } = await import('../composition.mjs')
 const { readPresetMeta, writePresetMeta } = await import('../meta.mjs')
 
 console.log()
@@ -216,6 +216,11 @@ console.log('=== 6. 派生出来的组成文件，在**当前这条线**上必�
     const missing = [...baseRows].filter((id) => seededIds.includes(id) === false)
     check('出厂行一行都没丢', missing.length === 0, JSON.stringify(missing))
 
+    // The host inventory is the authoritative module source on DSH >= 0.1.7;
+    // use a deterministic fixture set here rather than the developer's node_modules.
+    const moduleNames = [...derived.matchAll(/^\s+name:\s+['"]?([^'"\s]+)['"]?\s*$/gm)]
+      .map((match) => match[1]).filter((name) => !name.startsWith('.') && !name.startsWith('cordis:'))
+    setKnownModuleNames(moduleNames)
     const problems = unresolvableRows(derived)
     check('派生结果里未禁用的行，包都能在本机安装里解析（broken 预设的成因）', problems.length === 0, JSON.stringify(problems))
 

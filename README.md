@@ -34,14 +34,14 @@ Pin the plugin version; a bare name can resolve an older build during pnpm's rel
 
 ```sh
 dsh --version
-dsh plugin --profile web add dsh-custom-mode@2.3.3
+dsh plugin --profile web add dsh-custom-mode@2.3.4
 ```
 
 Restart the process that serves this Web profile using its usual launcher. For a local CLI instance, the existing launch form is `dsh web --port 3081 --no-open`; use a free port and open the URL printed by that process. Restart only that instance. Installing a bundle does not refresh an already running host.
 
 ### Desktop and Windows
 
-In the desktop app, use its **Plugins** page to install `dsh-custom-mode@2.3.3`, then restart the app. This project's scripts deliberately refuse `--profile desktop`; do not modify its profile files by hand. Windows/Electron acceptance remains separate from Web acceptance; see the compatibility record.
+In the desktop app, use its **Plugins** page to install `dsh-custom-mode@2.3.4`, then restart the app. This project's scripts deliberately refuse `--profile desktop`; do not modify its profile files by hand. Windows/Electron acceptance remains separate from Web acceptance; see the compatibility record.
 
 On Windows, the npm installation above can use the host's `dsh` command from PowerShell. Only the optional clone installer requires Git Bash (plus Node.js and npm). If `dsh` is not on PATH, use the host's supplied launcher, or replace `dsh` with `node "<host-install>/node_modules/@deepseek-ai/dsh/lib/bin.js"`. Do not point that path at this plugin's directory unless the host is actually installed there.
 
@@ -106,7 +106,7 @@ For source development, follow [the isolated setup](CONTRIBUTING.md#isolated-dev
 
 ## Compatibility and versioning
 
-This checkout declares `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0 || 0.3.0-rc.1` as its DSH host range.
+This checkout declares `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0` as its DSH host range.
 
 The plugin uses its own stable `x.y.z` version line. On 2026-11-30 the public host tags `latest` and `next` both pointed to `0.2.2-rc.5`, and `alpha` pointed to `0.2.3-alpha.3`. Support for the `0.2.3` prerelease series starts at `0.2.3-alpha.3` in plugin `2.3.2`. See [exact versions and results](docs/CURRENT_COMPATIBILITY.md#232-validation).
 
