@@ -26,10 +26,10 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         # 2026-11-30: latest and next share rc.5. Check each current host once per OS.
-        # Current hosts require Node >=24.9.
+        # DSH 0.4.0-rc.1 requires at least 24.22.3 on Node 24.
         # A new prerelease tuple needs an explicit range branch and its own real-host gate.
         node-version: ['24']
-        dsh: ['0.2.2-rc.5', '0.2.3-alpha.3']
+        dsh: ['0.2.2-rc.5', '0.2.3-alpha.3', '0.4.0-rc.1']
         include:
           - os: windows-latest
             node-version: '24'
@@ -37,6 +37,9 @@ jobs:
           - os: windows-latest
             node-version: '24'
             dsh: '0.2.3-alpha.3'
+          - os: windows-latest
+            node-version: '24'
+            dsh: '0.4.0-rc.1'
           # Older declared hosts retain real Node24 boot and prompt-contract regression.
           - os: ubuntu-latest
             node-version: '24'

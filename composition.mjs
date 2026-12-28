@@ -96,6 +96,7 @@ export const BASE_MODES = [
  */
 export const ROW_META = {
   persona: { label: '身份（系统提示词）', essential: true, note: '提示词注入点；关掉后本模式用回部署默认身份' },
+  'progress-updates': { label: '进度更新' },
   'agent-instructions': { label: '项目指令 AGENTS.md', note: '读取 AGENTS.md / CLAUDE.md' },
   // 只出现在**最新预览线**（0.2.1-alpha.1）的 standard / cordis / ptc 三个模式里；
   // 0.2.0-rc.2 及更早**没有**这两行（其 dsh-web-app README 原话："出厂组合不含 time-context、
@@ -650,9 +651,11 @@ const RENAMED_HOST_ROWS = new Map([
   ['tool-executor-ptc', 'tool-registry-ptc'],
 ])
 
+const LEGACY_WORKFLOW_ROWS = ['workflow-ptc', 'tool-workflow']
+
 /** Use renamed factory modules when mounting and editing an existing composition. */
 export function adaptSavedComposition(text) {
-  if (![...RENAMED_HOST_ROWS.keys()].some((id) => text.includes(id))) return text
+  if (![...RENAMED_HOST_ROWS.keys(), ...LEGACY_WORKFLOW_ROWS].some((id) => text.includes(id))) return text
   let base
   try {
     base = flattenRowObjects(collectRows(readBaseComposition(modeOf(text))))
@@ -669,6 +672,15 @@ export function adaptSavedComposition(text) {
   for (const [from, to] of RENAMED_HOST_ROWS) {
     if (declared.get(from) === 1 && !declared.has(to) && !base.has(from) &&
         base.get(to)?.moduleName === '@deepseek-ai/dsh-' + to) replacements.set(from, to)
+  }
+  // 0.4 moved subagent tools out of delegation and dropped the workflow pair.
+  // Adapt only the runtime copy, preserving the group and all sibling switches.
+  if (!base.has('delegation') && base.get('tool-subagent')?.moduleName === '@deepseek-ai/dsh-tool-subagent' &&
+      LEGACY_WORKFLOW_ROWS.every((id) => !base.has(id))) {
+    const saved = flattenRowObjects(collectRows(text))
+    const retired = LEGACY_WORKFLOW_ROWS.filter((id) =>
+      declared.get(id) === 1 && saved.get(id)?.moduleName === '@deepseek-ai/dsh-' + id)
+    text = disableRowsInPlace(text, retired)
   }
   return replacements.size === 0 ? text : renameRows(text, replacements)
 }

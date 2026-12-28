@@ -50,7 +50,7 @@ const {
   seedOnActivation,
   userPresetRoot,
 } = await import('../assistants.mjs')
-const { unresolvableRows } = await import('../composition.mjs')
+const { adaptSavedComposition, unresolvableRows } = await import('../composition.mjs')
 
 const dir = mkdtempSync(join(tmpdir(), 'dsh-custom-assistants-'))
 const root = join(dir, 'agent-presets')
@@ -195,7 +195,7 @@ console.log('=== 7. seedOnActivation：首次播种 / 收养 / 不复活 ===')
   const others = newLogs.filter((m) => !m.includes('无法解析'))
   check('第二次不再有其它日志', others.length === 0 && infos.length === quiet.infos,
     JSON.stringify({ others, infos: infos.slice(quiet.infos) }))
-  const expectedWarn = unresolvableRows(readFileSync(join(root, 'custom', 'agent.cordis.yml'), 'utf8')).length > 0
+  const expectedWarn = unresolvableRows(adaptSavedComposition(readFileSync(join(root, 'custom', 'agent.cordis.yml'), 'utf8'))).length > 0
   check('「本线无法解析」告警按需出现（有则喊、没有则沉默）', (warns.length > 0) === expectedWarn,
     JSON.stringify({ warns, expectedWarn }))
 

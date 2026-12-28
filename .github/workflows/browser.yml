@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Exact current hosts on Node24 (latest and next point to the same version).
-        dsh: ['0.2.2-rc.5', '0.2.3-alpha.3']
+        # Test exact host versions independently of moving distribution tags.
+        dsh: ['0.2.2-rc.5', '0.2.3-alpha.3', '0.4.0-rc.1']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,6 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # This migration starts with public 2.2.6, whose peer range excludes 0.4.
         dsh: ['0.2.2-rc.5', '0.2.3-alpha.3']
     steps:
       - uses: actions/checkout@v4

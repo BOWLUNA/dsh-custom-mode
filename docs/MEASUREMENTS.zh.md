@@ -2052,3 +2052,18 @@ Linux x64 隔离 Web 检查使用 Node `24.22.3`，运行源码为 `f7e4fa1db2f4
 升级测试在 RC5 创建助手，关闭 Office、开启 PTC，再沿用同一个合成 profile 启动 alpha.3。七项检查全部通过。重新打开助手后，两个改名的行沿用已保存的状态。启动和状态读取逐字节保留了 `agent.cordis.yml`、`preset.yml` 与 `prompt.md`。复制助手保留了提示词和开关设置。显式保存写入当前模块名，提示词与元数据保持原有字节。
 
 提示词和条件行检查使用真实宿主组件，测试中的会话与文件系统为合成环境。原生更新检查使用宿主包管理 API 和回环仓库。Windows CI、完整浏览器工作流及合并状态见 [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26)。
+
+## 2026-12-28 旧助手在 0.4.0-rc.1 上的加载验证
+
+Windows，Node 24.22.3，独立 Web 实例。三个旧版标准组成使用测试名称和提示词。启动后，三个组成文件与输入逐字节一致。另一个全新实例用于编辑和删除测试。未打开真实会话，未调用模型，未验证桌面应用内重启。
+
+```text
+node tools/boot-check.mjs --port 32114
+ok boot check passed: installed, mounted, and answered on port 32114
+
+node tools/picker-probe.mjs --url "<lab-url>" --expect Lab-custom-2
+✓ 期望的模式都在：Lab-custom-2
+
+node tools/browser-verify.mjs --url "<fresh-url>" --out temp/verify.png
+结果: 74 通过, 0 失败
+```

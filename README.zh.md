@@ -12,7 +12,7 @@
 
 ## 编辑与草稿保护
 
-本节说明 `2.3.2` 的编辑与草稿保护行为。安装前请先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本。
+本节说明 `2.3.3` 的编辑与草稿保护行为。安装前请先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本。
 
 点击页首「**新建助手…**」即可定位到既有新建表单并聚焦名称输入框。仍需选择起步设置、填写名称并提交表单；创建成功前，当前选中的助手仍是编辑对象。文字仍在组合输入时不会用Enter提交，普通Enter可提交完成的名称。
 
@@ -24,7 +24,7 @@
 
 ## 安装并完成首次请求
 
-本说明描述版本 `2.3.2`。安装或更新前，先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本，并核对[精确宿主结果与验收边界](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
+本说明描述版本 `2.3.3`。安装或更新前，先确认[发布版本](https://github.com/BOWLUNA/dsh-custom-mode/releases)中已有该精确版本，并核对[精确宿主结果与验收边界](docs/CURRENT_COMPATIBILITY.zh.md#233-validation)。
 
 先安装 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，并在宿主自己的界面中配置可用模型。用 `dsh --version` 对照兼容记录中的精确宿主版本。本插件不安装宿主，也不配置模型凭据。
 
@@ -34,14 +34,14 @@
 
 ```sh
 dsh --version
-dsh plugin --profile web add dsh-custom-mode@2.3.2
+dsh plugin --profile web add dsh-custom-mode@2.3.3
 ```
 
 用原有启动方式重启为该 Web profile 提供服务的进程。本地 CLI 的既有启动形式是 `dsh web --port 3081 --no-open`；选择空闲端口，打开该进程打印的地址。只重启这个实例。安装 bundle 不会刷新已经运行的宿主。
 
 ### 桌面端与 Windows
 
-在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.2`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
+在桌面应用的 **Plugins（插件）** 页安装 `dsh-custom-mode@2.3.3`，然后重启应用。本项目脚本明确拒绝 `--profile desktop`，不要手改它的 profile 文件。Windows/Electron 与 Web 分别验收，详见兼容记录。
 
 Windows 上可在 PowerShell 中用宿主提供的 `dsh` 执行上面的 npm 安装命令。只有可选的 clone 安装脚本需要 Git Bash，另需 Node.js 和 npm。PATH 中没有 `dsh` 时，使用宿主自带启动器，或将 `dsh` 替换为 `node "<host-install>/node_modules/@deepseek-ai/dsh/lib/bin.js"`。除非宿主确实装在本插件目录中，否则不要把这个路径指向插件目录。
 
@@ -106,7 +106,9 @@ PTC 通过 DSH 的 `run_code` 程序执行入口调用已启用的工具。如�
 
 ## 兼容与版本
 
-当前源码声明的宿主范围为 `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0`。
+当前源码声明的宿主范围为 `>=0.1.5-rc.2 <0.2.0-0 || >=0.1.6-alpha.1 <0.2.0-0 || >=0.1.7-alpha.1 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.2.1-alpha.1 <0.3.0-0 || >=0.2.2-alpha.2 <0.3.0-0 || >=0.2.3-alpha.3 <0.3.0-0 || 0.4.0-rc.1`。
+
+`2.3.3` 新增支持 `0.4.0-rc.1`。已发布的 `2.3.2` 不含此修复。升级后若看到 `agent-preset/not-found`，请保留原助手目录和会话，安装兼容插件后重启宿主。旧工作流组件在新版宿主加载时停用，原组成文件保持不变。
 
 插件使用独立的稳定 `x.y.z` 版本号。2026-11-30，DSH 的 `latest` 和 `next` 均指向 `0.2.2-rc.5`，`alpha` 指向 `0.2.3-alpha.3`。插件 `2.3.2` 从 `0.2.3-alpha.3` 开始支持 DSH 的 `0.2.3` 预发布线。参见[精确版本与结果](docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。
 

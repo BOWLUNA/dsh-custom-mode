@@ -8,6 +8,12 @@ CI asserts the DSH version it actually installs and tests falls inside them — 
 section of the README. Entries from `0.1.6-alpha.*` and earlier follow the old convention (the version
 mirrored the DSH release) and are kept as history.
 
+## [2.3.3] — Unreleased
+
+- Support DSH `0.4.0-rc.1`. Existing assistants retain their IDs and saved compositions when loaded after an upgrade.
+- Disable the two retired workflow modules in memory on hosts that removed them. Preserve sibling subagent switches.
+- Add English and Chinese labels for the new progress updates switch.
+
 ## [2.3.2] — 2026-11-30
 
 This patch supports DSH `0.2.2-rc.5` and `0.2.3-alpha.3`. See the [exact-host compatibility record](https://github.com/BOWLUNA/dsh-custom-mode/blob/main/docs/CURRENT_COMPATIBILITY.md#232-validation).
