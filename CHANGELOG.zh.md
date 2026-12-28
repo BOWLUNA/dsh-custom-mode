@@ -6,6 +6,12 @@
 `engines.dsh` 与 `@deepseek-ai/dsh` peer 范围声明，CI 断言它实际安装并测试的 dsh 版本落在这些范围内
 —— 见 README「版本」。`0.1.6-alpha.*` 及更早的条目遵循旧约定（版本号镜像 DSH 版本），作为历史保留。
 
+## [2.3.3] — 未发布
+
+- 适配 DSH `0.4.0-rc.1`。升级后，旧助手可以继续使用原有标识，加载时保留磁盘上的组成。
+- 新版宿主移除了两个工作流模块。插件在内存中停用对应的旧行，保留同组子助手的开关设置。
+- 为新增的进度更新开关补齐中英文标签。
+
 ## [2.3.2] — 2026-11-30
 
 本补丁适配 DSH `0.2.2-rc.5` 和 `0.2.3-alpha.3`。见[精确宿主兼容记录](https://github.com/BOWLUNA/dsh-custom-mode/blob/main/docs/CURRENT_COMPATIBILITY.zh.md#232-validation)。

@@ -2,8 +2,15 @@
 
 [English](CURRENT_COMPATIBILITY.md) | 中文
 
-<a id="232-validation"></a>
 <a id="当前源码兼容性"></a>
+
+<a id="233-validation"></a>
+
+## 2.3.3 候选版本
+
+本次仅新增 DSH `0.4.0-rc.1`，保留旧版范围和回归矩阵。Windows 上使用 Node `24.22.3`，在隔离 Web 实例中验证旧助手注册、模式选择器和设置页，详见[实测记录](MEASUREMENTS.zh.md)。一位 Windows 桌面用户确认本地修复生效。尚未验证桌面商店安装或真实模型请求。
+
+<a id="232-validation"></a>
 
 ## 2.3.2 兼容性与分发
 

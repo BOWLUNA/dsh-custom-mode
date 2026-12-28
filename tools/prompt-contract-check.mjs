@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Real exact-host prompt APIs with synthetic session/filesystem projections; no server or model. */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL, fileURLToPath } from 'node:url'
@@ -25,7 +25,13 @@ writeFileSync(prompt, text)
 const ctx = new Context()
 let workingDirectoryFiber, scope, defaultScope, completed = false
 try {
-  new SystemPrompt(ctx, { includeHarnessIdentity: true, personaPrefix: '', personaSuffix: '' })
+  const promptConfig = { includeHarnessIdentity: true, personaPrefix: '', personaSuffix: '' }
+  // Recent hosts expose live settings through get() handles.
+  if (SystemPrompt.Config?.dict?.toolOrder) {
+    Object.assign(promptConfig, { toolOrder: undefined, includeRuntimeContext: true })
+    for (const [key, value] of Object.entries(promptConfig)) promptConfig[key] = { get: () => value }
+  }
+  new SystemPrompt(ctx, promptConfig)
   ctx.systemPrompt.variable('provider', (context) => context.agent?.options.provider)
   ctx.systemPrompt.variable('model', (context) => context.agent?.options.model)
   if (nativeCwd) ctx.systemPrompt.variable('cwd', (context) => context.agent?.session.header.cwd)
@@ -50,6 +56,7 @@ try {
     })
     ctx.provide('sessionProjections', {
       register(projection) {
+        if (projection.key === 'workingDirectoryHost') return { stateOf: () => null }
         directoryProjection = projection
         return { stateOf: (wanted) => wanted === session ? current : null }
       },
@@ -57,6 +64,10 @@ try {
     })
     workingDirectoryFiber = ctx.plugin(WorkingDirectoryService, { defaultDirectory: '/fixture/fallback-from-host-config' })
     await workingDirectoryFiber.await()
+    // New hosts register the ensure listener in a separate context plugin.
+    if (existsSync(join(host, '@deepseek-ai', 'dsh-working-directory-context', 'lib', 'index.js'))) {
+      await ctx.plugin(await load('dsh-working-directory-context')).await()
+    }
   }
   const key = {}
   scope = createScope(ctx, key)

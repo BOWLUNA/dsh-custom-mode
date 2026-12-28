@@ -409,6 +409,21 @@ console.log('\n=== 已保存组成的出厂行改名 ===')
   check('保存沿用旧行的关闭选择', overrides['tool-document'] === false && collectRows(renderComposition('standard', overrides)).find((row) => row.id === 'tool-document')?.disabled === true)
   check('改名后的组成重复适配保持不变', adaptSavedComposition(adapted) === adapted)
 
+  const workflows = ['workflow-ptc', 'tool-workflow'].map((id) =>
+    `- id: ${id}\n  name: '@deepseek-ai/dsh-${id}'\n`).join('')
+  const spawn = "- id: tool-subagent\n  name: '@deepseek-ai/dsh-tool-subagent'\n"
+  const legacy = group.replace('custom-group', 'delegation') + nested(spawn + workflows)
+  renderWith(spawn)
+  const mounted = adaptSavedComposition(legacy)
+  const children = collectRows(mounted)[0].children
+  check('旧工作流仅在新版宿主内存组成里关闭，保留子助手', children.length === 3 &&
+    !children[0].disabled && children.slice(1).every((row) => row.disabled) &&
+    adaptSavedComposition(mounted) === mounted)
+  const own = legacy.replace('@deepseek-ai/dsh-tool-workflow', './my-workflow.mjs')
+  check('相同工作流 id 的自有模块保持启用', !collectRows(adaptSavedComposition(own))[0].children[2].disabled)
+  renderWith(legacy)
+  check('旧宿主保留工作流和分组', adaptSavedComposition(legacy) === legacy)
+  renderWith(currentBase)
   const custom = office.replace('@deepseek-ai/dsh-tool-office', './own-tool.mjs')
   check('相同 id 的自有模块保持原样', adaptSavedComposition(custom) === custom)
   check('目标 id 已存在时保留两个原始行', adaptSavedComposition(office + document) === office + document)

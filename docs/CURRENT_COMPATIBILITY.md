@@ -2,8 +2,15 @@
 
 English | [中文](CURRENT_COMPATIBILITY.zh.md)
 
-<a id="232-validation"></a>
 <a id="current-source-compatibility"></a>
+
+<a id="233-validation"></a>
+
+## 2.3.3 candidate
+
+The only new host target is DSH `0.4.0-rc.1`. Previous ranges and regression targets remain in place. Isolated Web checks on Windows with Node `24.22.3` covered legacy assistant registration, the picker and the settings page. See the [measurement log](MEASUREMENTS.md). One Windows Desktop user confirmed the local fix. Desktop marketplace installation and live model requests remain unverified.
+
+<a id="232-validation"></a>
 
 ## 2.3.2 compatibility and distribution
 

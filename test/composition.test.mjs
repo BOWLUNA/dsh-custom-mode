@@ -174,17 +174,17 @@ console.log()
 console.log('=== 6. 分组：关掉分组本身，与关掉组内子行 ===')
 {
   const rows = collectRows(readBaseComposition('standard'))
-  const group = rows.find((row) => row.id === 'delegation')
-  check('delegation 被识别为分组', group?.group === true)
-  check('delegation 有子行', (group?.children.length ?? 0) > 0, `${group?.children.length} 个`)
+  const group = rows.find((row) => row.id === 'compaction')
+  check('compaction 被识别为分组', group?.group === true)
+  check('compaction 有子行', (group?.children.length ?? 0) > 0, `${group?.children.length} 个`)
 
-  const offGroup = disabledMap(renderComposition('standard', ['delegation']))
-  check('分组可整体关闭', offGroup.get('delegation') === 'true')
+  const offGroup = disabledMap(renderComposition('standard', ['compaction']))
+  check('分组可整体关闭', offGroup.get('compaction') === 'true')
 
-  const offChild = disabledMap(renderComposition('standard', new Map([['tool-subagent', false]])))
-  check('组内单个子行可关闭', offChild.get('tool-subagent') === 'true', String(offChild.get('tool-subagent')))
-  check('同组其它子行未受影响', offChild.get('tool-workflow') === undefined, String(offChild.get('tool-workflow')))
-  check('分组本身未被关闭', offChild.get('delegation') === undefined)
+  const offChild = disabledMap(renderComposition('standard', new Map([['compaction-basic', false]])))
+  check('组内单个子行可关闭', offChild.get('compaction-basic') === 'true', String(offChild.get('compaction-basic')))
+  check('同组其它子行未受影响', offChild.get('command-compact') === undefined, String(offChild.get('command-compact')))
+  check('分组本身未被关闭', offChild.get('compaction') === undefined)
 
   const onChild = disabledMap(renderComposition('standard', new Map([[disabledStandardRow, true]])))
   check('可显式打开本机出厂关闭的行（写死 false）', typeof disabledStandardRow === 'string' && onChild.get(disabledStandardRow) === 'false')
@@ -218,7 +218,7 @@ console.log('=== 9. 开关状态可往返（保存后重读一致） ===')
   const explicit = new Map([
     ['tool-web', false],
     ['tool-todo', false],
-    ['delegation', false],
+    ['compaction', false],
     [disabledStandardRow, true],
   ])
   const text = renderComposition('standard', explicit)
@@ -233,10 +233,10 @@ console.log('=== 9. 开关状态可往返（保存后重读一致） ===')
   const byId = new Map(flat.map((row) => [row.id, row]))
   check('tool-web 关闭已保留', byId.get('tool-web')?.disabled === true)
   check('tool-todo 关闭已保留', byId.get('tool-todo')?.disabled === true)
-  check('delegation 关闭已保留', byId.get('delegation')?.disabled === true)
+  check('compaction 关闭已保留', byId.get('compaction')?.disabled === true)
   check('本机出厂关闭行已被显式打开', typeof disabledStandardRow === 'string' && byId.get(disabledStandardRow)?.disabled === false)
   check('未触碰的行仍未关闭', byId.get('tool-fs')?.disabled === false)
-  check('delegation 子行仍未关闭', byId.get('tool-workflow')?.disabled === false)
+  check('compaction 子行仍未关闭', byId.get('command-compact')?.disabled === false)
 }
 
 console.log()

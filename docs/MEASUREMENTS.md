@@ -2183,3 +2183,18 @@ The isolated Linux x64 Web checks used Node `24.22.3` and runtime source `f7e4fa
 The upgrade test created an assistant in RC5 with Office disabled and PTC enabled, then started alpha.3 using the same synthetic profile. All seven checks passed. The reopened assistant had the two renamed rows and kept their saved states. Startup and the state read preserved `agent.cordis.yml`, `preset.yml` and `prompt.md` byte for byte. Duplicating the assistant kept its prompt and switch settings. An explicit save wrote the current module names and kept the original metadata and prompt bytes.
 
 The prompt and conditional-row checks exercise the host components with synthetic session and filesystem projections. The native update tests use the package manager API and a loopback registry. Windows CI, the complete browser workflow and the final merge are tracked on [PR 26](https://github.com/BOWLUNA/dsh-custom-mode/pull/26).
+
+## 2026-12-28 Loading existing assistants on 0.4.0-rc.1
+
+Windows, Node 24.22.3, isolated Web profile. Three legacy standard compositions used synthetic names and prompts. All three files matched their input bytes after boot. Editing and deletion ran on a separate fresh instance. No live sessions, model requests or Desktop restart were tested.
+
+```text
+node tools/boot-check.mjs --port 32114
+ok boot check passed: installed, mounted, and answered on port 32114
+
+node tools/picker-probe.mjs --url "<lab-url>" --expect Lab-custom-2
+✓ 期望的模式都在：Lab-custom-2
+
+node tools/browser-verify.mjs --url "<fresh-url>" --out temp/verify.png
+结果: 74 通过, 0 失败
+```

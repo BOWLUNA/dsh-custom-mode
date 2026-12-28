@@ -4,6 +4,10 @@ English | [中文](ARCHITECTURE.zh.md)
 
 This document combines the current source contract with measured historical incidents. Older numbered sections name the hosts investigated at the time; they are not fresh acceptance of every current host.
 
+## 2.3.3 Legacy workflow compatibility
+
+`adaptSavedComposition` checks the current base composition. When the host keeps the official `tool-subagent` but drops `delegation`, `workflow-ptc` and `tool-workflow`, the plugin disables the retired workflow rows in memory only for unique IDs with matching factory modules. Loading preserves the file, the group, sibling switches and custom modules with the same IDs.
+
 ## 2.3.1 source contract
 
 These additions are prepared for patch `2.3.1`; they do not migrate assistant files or rewrite their format. The candidate/publication state is tracked in [current compatibility](CURRENT_COMPATIBILITY.md#231-validation).
